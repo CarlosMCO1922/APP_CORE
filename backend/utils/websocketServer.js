@@ -13,10 +13,17 @@ let io = null;
  */
 const initializeWebSocket = (server) => {
   const allowedOrigins = (process.env.CORS_ORIGINS || 'https://app-core-frontend-wdvl.onrender.com,http://localhost:3000').split(',').map(o => o.trim());
-  
+  const capacitorOrigins = [
+    'capacitor://localhost',
+    'http://localhost',
+    'https://localhost',
+    'ionic://localhost',
+  ];
+  const corsOrigins = [...new Set([...allowedOrigins, ...capacitorOrigins])];
+
   io = new Server(server, {
     cors: {
-      origin: allowedOrigins,
+      origin: corsOrigins,
       methods: ['GET', 'POST'],
       credentials: true,
     },

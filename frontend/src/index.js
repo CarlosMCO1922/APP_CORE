@@ -15,6 +15,7 @@ import { Elements } from '@stripe/react-stripe-js';
 import { CustomThemeProvider } from './context/ThemeContext';
 import { WorkoutProvider } from './context/WorkoutContext';
 import { ToastProvider } from './components/Toast/ToastProvider';
+import { isNativeCapacitor } from './utils/isNativeCapacitor';
 
 // Só carregar Stripe se a chave publicável estiver definida (evita "reading 'match' of undefined" em local)
 const stripeKey = process.env.REACT_APP_STRIPE_PUBLISHABLE_KEY;
@@ -81,11 +82,11 @@ root.render(
 );
 
 
-// Registrar Service Worker principal (apenas em produção)
+// Registrar Service Worker principal (apenas web; nunca em Capacitor)
 serviceWorkerRegistration.register();
 
-// Regista o SW dedicado a push (independente do da CRA para cache)
-if ('serviceWorker' in navigator) {
+// Regista o SW dedicado a push (apenas browser web)
+if (!isNativeCapacitor() && 'serviceWorker' in navigator) {
   navigator.serviceWorker.getRegistration('/notifications-sw.js').then(reg => {
     if (!reg) {
       navigator.serviceWorker.register('/notifications-sw.js').catch((error) => {

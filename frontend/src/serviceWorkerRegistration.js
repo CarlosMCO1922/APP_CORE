@@ -11,6 +11,8 @@
 // To learn more about the benefits of this model and instructions on how to
 // opt-in, read https://cra.link/PWA
 
+import { isNativeCapacitor } from './utils/isNativeCapacitor';
+
 const isLocalhost = Boolean(
   window.location.hostname === 'localhost' ||
     // [::1] is the IPv6 localhost address.
@@ -22,6 +24,12 @@ const isLocalhost = Boolean(
 );
 
 export function register(config) {
+  // Capacitor: nunca registar SW — em https://localhost o CRA faz reload infinito (flashes).
+  if (isNativeCapacitor()) {
+    unregister();
+    return;
+  }
+
   if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
     // The URL constructor is available in all browsers that support SW.
     const publicUrl = new URL(process.env.PUBLIC_URL, window.location.href);
@@ -140,6 +148,9 @@ function checkValidServiceWorker(swUrl, config) {
 
 export function unregister() {
   if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations?.().then((regs) => {
+      regs.forEach((r) => r.unregister());
+    }).catch(() => {});
     navigator.serviceWorker.ready
       .then((registration) => {
         registration.unregister();

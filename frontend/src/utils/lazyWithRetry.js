@@ -9,6 +9,7 @@
  * @returns {React.LazyExoticComponent}
  */
 import React, { lazy } from 'react';
+import { isNativeCapacitor } from './isNativeCapacitor';
 
 function isChunkLoadError(error) {
   if (!error) return false;
@@ -34,9 +35,18 @@ export function lazyWithRetry(componentImport, retries = 3, delay = 1500) {
         if (isChunkLoadError(error) && attempt < retries - 1) {
           await new Promise((r) => setTimeout(r, delay));
         } else if (isChunkLoadError(error) && attempt === retries - 1) {
-          // Última tentativa falhou - recarregar a página para obter chunks atualizados
+          // Em Capacitor, reload em loop = flashes. No máximo 1 reload por sessão.
+          if (isNativeCapacitor()) {
+            const key = 'cap_chunk_reload_once';
+            if (!sessionStorage.getItem(key)) {
+              sessionStorage.setItem(key, '1');
+              window.location.reload();
+              return new Promise(() => {});
+            }
+            throw error;
+          }
           window.location.reload();
-          return new Promise(() => {}); // Nunca resolve; a página vai recarregar
+          return new Promise(() => {});
         } else {
           throw error;
         }

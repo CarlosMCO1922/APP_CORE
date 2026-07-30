@@ -10,12 +10,20 @@ const port = process.env.PORT || 3001;
 require('dotenv').config();
 const logger = require('./utils/logger');
 const allowedOrigins = (process.env.CORS_ORIGINS || 'https://app-core-frontend-wdvl.onrender.com,http://localhost:3000').split(',').map(o => o.trim());
+/** Origens típicas de apps Capacitor / WebView (Android + iOS). */
+const capacitorOrigins = [
+  'capacitor://localhost',
+  'http://localhost',
+  'https://localhost',
+  'ionic://localhost',
+];
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (!origin || allowedOrigins.includes(origin) || capacitorOrigins.includes(origin)) {
       return callback(null, true);
     }
-    return callback(new Error('Not allowed by CORS'), false);
+    // Não lançar Error (vira 500 sem headers CORS → "Failed to fetch" no cliente)
+    return callback(null, false);
   }
 }));
 
