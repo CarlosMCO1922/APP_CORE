@@ -77,22 +77,29 @@ const MinimizedBar = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   cursor: pointer;
   border-top: 3px solid ${({ theme }) => theme.colors.primary};
   border-bottom: 1px solid ${({ theme }) => theme.colors.cardBorder};
   z-index: 1001; /* Acima da BottomNav (1000) mas abaixo de modais */
-  transition: bottom 0.3s ease-in-out, transform 0.3s ease-in-out;
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.2);
+  transition: bottom 0.3s ease-in-out, transform 0.3s ease-in-out, background-color 0.15s ease;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   
   /* Em desktop, não há BottomNav, então fica no fundo */
   @media (min-width: 769px) {
     bottom: 0;
     border-top: none;
     border-bottom: 3px solid ${({ theme }) => theme.colors.primary};
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
   }
 
   &:hover {
+    background-color: ${({ theme }) => theme.colors.buttonSecondaryHoverBg};
+  }
+
+  &:active {
     background-color: ${({ theme }) => theme.colors.buttonSecondaryHoverBg};
   }
 `;

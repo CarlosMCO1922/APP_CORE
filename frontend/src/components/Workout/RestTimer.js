@@ -12,7 +12,8 @@ const fadeIn = keyframes`
 
 const TimerContainer = styled.div`
   position: fixed;
-  bottom: 20px;
+  /* Acima do footer do treino + home indicator iOS */
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   width: 90%;

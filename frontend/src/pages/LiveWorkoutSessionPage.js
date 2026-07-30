@@ -16,28 +16,84 @@ import ConfirmationModal from '../components/Common/ConfirmationModal';
 
 // --- Styled Components (Definições movidas para o topo) ---
 const PageContainer = styled.div`
-  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   background-color: ${({ theme }) => theme.colors.background};
-  z-index: 1100; overflow-y: auto;
-  padding: 80px clamp(15px, 4vw, 40px) 120px;
+  z-index: 1100;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  /* Header (~56px) + notch/Dynamic Island; footer + home indicator */
+  padding:
+    calc(56px + env(safe-area-inset-top, 0px) + 12px)
+    clamp(15px, 4vw, 40px)
+    calc(88px + env(safe-area-inset-bottom, 0px) + 24px);
 `;
+
 const SessionHeader = styled.header`
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 10px clamp(15px, 4vw, 40px); position: fixed;
-  top: 0; left: 0; right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* Empurra conteúdo abaixo do notch / Dynamic Island / status bar */
+  padding:
+    calc(8px + env(safe-area-inset-top, 0px))
+    clamp(12px, 4vw, 40px)
+    10px;
   background-color: ${({ theme }) => theme.colors.background};
-  z-index: 1200; border-bottom: 1px solid ${({ theme }) => theme.colors.cardBorder};
+  z-index: 1200;
+  border-bottom: 1px solid ${({ theme }) => theme.colors.cardBorder};
 `;
+
+const MinimizeButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  /* Área de toque ≥ 44px (HIG), visual = só a seta */
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: none;
+  color: ${({ theme }) => theme.colors.textMain};
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+
+  &:active {
+    opacity: 0.65;
+  }
+`;
+
 const SessionTitle = styled.h1`
-  font-size: 1.5rem; color: ${({ theme }) => theme.colors.textMain};
-  margin-top: 20px; text-align: center; font-weight: 600;
+  font-size: 1.5rem;
+  color: ${({ theme }) => theme.colors.textMain};
+  margin: 12px 0 20px;
+  text-align: center;
+  font-weight: 600;
 `;
+
 const SessionTimer = styled.div`
-  font-size: 1.2rem; font-weight: 500;
+  font-size: 1.05rem;
+  font-weight: 500;
   color: ${({ theme }) => theme.colors.textMuted};
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
 `;
 
 const SyncIndicator = styled.div`
@@ -56,24 +112,44 @@ const SyncIndicator = styled.div`
     synced ? `${theme.colors.success}20` : 
     `${theme.colors.warning || theme.colors.primary}20`};
 `;
+
 const Footer = styled.div`
-  position: fixed; bottom: 0; left: 0; right: 0;
-  padding: 15px; background-color: ${({ theme }) => theme.colors.background};
-  box-shadow: 0 -2px 10px rgba(0,0,0,0.3); z-index: 1200;
-  display: flex; gap: 10px; justify-content: center;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px 15px calc(12px + env(safe-area-inset-bottom, 0px));
+  background-color: ${({ theme }) => theme.colors.background};
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
+  z-index: 1200;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
 `;
+
 const FooterButton = styled.button`
-  flex: 1; padding: 15px; border: none;
+  flex: 1;
+  padding: 14px 12px;
+  border: none;
   border-radius: ${({ theme }) => theme.borderRadius};
-  font-size: 1.1rem; font-weight: bold; cursor: pointer;
+  font-size: 1.05rem;
+  font-weight: bold;
+  cursor: pointer;
   transition: filter 0.2s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   &:hover { filter: brightness(1.1); }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
 `;
+
 const FinishButton = styled(FooterButton)`
-  background-color: ${({ theme }) => theme.colors.success}; color: white;
+  background-color: ${({ theme }) => theme.colors.success};
+  color: white;
 `;
+
 const CancelButton = styled(FooterButton)`
-  background-color: ${({ theme }) => theme.colors.error}; color: white;
+  background-color: ${({ theme }) => theme.colors.error};
+  color: white;
 `;
 
 const BlockContainer = styled.div`
@@ -301,9 +377,14 @@ const LiveWorkoutSessionPage = () => {
     <>
       <PageContainer>
         <SessionHeader>
-          <button onClick={() => setIsMinimized(true)} style={{background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: 'white'}}>
-            <FaChevronDown />
-          </button>
+          <MinimizeButton
+            type="button"
+            onClick={() => setIsMinimized(true)}
+            aria-label="Minimizar treino"
+            title="Minimizar treino"
+          >
+            <FaChevronDown aria-hidden />
+          </MinimizeButton>
           <SessionTimer>
             <FaStopwatch /> {formatTime(elapsedTime)}
             {syncStatus && (
