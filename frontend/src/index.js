@@ -3,9 +3,9 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
-import { BrowserRouter as Router } from 'react-router-dom';
+import { BrowserRouter, HashRouter } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
-import { ThemeProvider, createGlobalStyle } from 'styled-components';
+import { createGlobalStyle } from 'styled-components';
 import * as serviceWorkerRegistration from './serviceWorkerRegistration'; 
 import { NotificationProvider } from './context/NotificationContext';
 
@@ -16,6 +16,10 @@ import { CustomThemeProvider } from './context/ThemeContext';
 import { WorkoutProvider } from './context/WorkoutContext';
 import { ToastProvider } from './components/Toast/ToastProvider';
 import { isNativeCapacitor } from './utils/isNativeCapacitor';
+
+// Capacitor + PUBLIC_URL=. : paths relativos partem-se em rotas com 2+ segmentos
+// (/admin/dashboard → chunks em /admin/static/... → ecrã branco). HashRouter mantém path="/".
+const Router = isNativeCapacitor() ? HashRouter : BrowserRouter;
 
 // Só carregar Stripe se a chave publicável estiver definida (evita "reading 'match' of undefined" em local)
 const stripeKey = process.env.REACT_APP_STRIPE_PUBLISHABLE_KEY;

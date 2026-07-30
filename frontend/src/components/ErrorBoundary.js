@@ -3,6 +3,7 @@ import React from 'react';
 import styled from 'styled-components';
 import { logErrorService } from '../services/logService';
 
+// Cores fixas: se o theme falhar/crashar, o ecrã de erro não pode ficar branco/vazio
 const ErrorContainer = styled.div`
   display: flex;
   flex-direction: column;
@@ -10,14 +11,14 @@ const ErrorContainer = styled.div`
   justify-content: center;
   min-height: 100vh;
   padding: 20px;
-  background-color: ${({ theme }) => theme.colors.background};
-  color: ${({ theme }) => theme.colors.textMain};
+  background-color: #1a1a1a;
+  color: #e0e0e0;
 `;
 
 const ErrorTitle = styled.h1`
   font-size: 2rem;
   margin-bottom: 20px;
-  color: ${({ theme }) => theme.colors.error};
+  color: #d32f2f;
 `;
 
 const ErrorMessage = styled.p`
@@ -35,34 +36,34 @@ const ErrorDetails = styled.details`
   summary {
     cursor: pointer;
     padding: 10px;
-    background-color: ${({ theme }) => theme.colors.cardBackground};
-    border-radius: ${({ theme }) => theme.borderRadius};
+    background-color: #252525;
+    border-radius: 8px;
     margin-bottom: 10px;
   }
   
   pre {
-    background-color: ${({ theme }) => theme.colors.cardBackground};
+    background-color: #252525;
     padding: 15px;
-    border-radius: ${({ theme }) => theme.borderRadius};
+    border-radius: 8px;
     overflow-x: auto;
     font-size: 0.85rem;
-    color: ${({ theme }) => theme.colors.textMuted};
+    color: #a0a0a0;
   }
 `;
 
 const ReloadButton = styled.button`
   padding: 12px 24px;
-  background-color: ${({ theme }) => theme.colors.primary};
-  color: white;
+  background-color: #fcb535;
+  color: #1a1a1a;
   border: none;
-  border-radius: ${({ theme }) => theme.borderRadius};
+  border-radius: 8px;
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
   margin-top: 20px;
   
   &:hover {
-    background-color: ${({ theme }) => theme.colors.primaryHover};
+    background-color: #e6c358;
   }
 `;
 
