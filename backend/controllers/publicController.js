@@ -13,6 +13,7 @@ const {
   sendGuestTrainingRescheduleConfirmed,
 } = require('../utils/emailService');
 const { verifyPublicPaymentToken } = require('../utils/publicPaymentToken');
+const { getStripePaymentMethodTypes } = require('../utils/stripePaymentMethods');
 const stripeFactory = require('stripe');
 const {
   isSignupClosedWithinOneHour,
@@ -191,7 +192,7 @@ const createStripeIntentPublicByToken = async (req, res) => {
     const paymentIntent = await stripe.paymentIntents.create({
       amount: amountInCents,
       currency: 'eur',
-      payment_method_types: ['card'],
+      payment_method_types: getStripePaymentMethodTypes(),
       description: payment.description || undefined,
       metadata: {
         internalPaymentId: payment.id,

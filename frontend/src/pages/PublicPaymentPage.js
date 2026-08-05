@@ -112,6 +112,7 @@ export default function PublicPaymentPage() {
             >
               <StripeCheckoutForm
                 paymentDetails={{ id: payment.id, amount: payment.amount, description: payment.description }}
+                returnUrl={`${window.location.origin}/pagar?token=${encodeURIComponent(token)}&payment_attempted=true`}
                 onSuccess={() => {
                   // voltar ao início (ou mostrar confirmação)
                   navigate('/', { replace: true });

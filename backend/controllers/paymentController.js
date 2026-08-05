@@ -19,6 +19,7 @@ const getStripe = () => {
   return stripe;
 };
 const { _internalCreateNotification } = require('./notificationController');
+const { getStripePaymentMethodTypes } = require('../utils/stripePaymentMethods');
 const { startOfMonth, endOfMonth, format } = require('date-fns');
 
 // WhatsApp é opcional (não deve crashar o servidor se faltar)
@@ -384,11 +385,7 @@ const createStripePaymentIntent = async (req, res) => {
 
     const amountInCents = Math.round(parseFloat(payment.amount) * 100);
 
-    // Em produção, multibanco pode não estar ativo na conta (ou não ser desejado no checkout).
-    // Card é o default seguro; multibanco é opcional via env.
-    const enableMultibanco =
-      String(process.env.STRIPE_ENABLE_MULTIBANCO || '').toLowerCase() === 'true';
-    const paymentMethodTypes = enableMultibanco ? ['card', 'multibanco'] : ['card'];
+    const paymentMethodTypes = getStripePaymentMethodTypes();
 
     const paymentIntent = await stripeClient.paymentIntents.create({
       amount: amountInCents,

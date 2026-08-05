@@ -110,7 +110,7 @@ const MultibancoDetailsContainer = styled.div`
 `;
 
 
-const StripeCheckoutForm = ({ paymentDetails, onSuccess, onError, onRequiresAction }) => {
+const StripeCheckoutForm = ({ paymentDetails, onSuccess, onError, onRequiresAction, returnUrl }) => {
   const stripe = useStripe();
   const elements = useElements();
   
@@ -146,12 +146,14 @@ const StripeCheckoutForm = ({ paymentDetails, onSuccess, onError, onRequiresActi
     setMultibancoNextAction(null); 
     setMessage("A processar o teu pagamento...");
     setMessageType('info');
-    const returnUrl = `${window.location.origin}/meus-pagamentos?payment_attempted=true&internal_payment_id=${paymentDetails?.id || 'unknown'}&payment_method_confirmed=true`;
+    const resolvedReturnUrl =
+      returnUrl ||
+      `${window.location.origin}/meus-pagamentos?payment_attempted=true&internal_payment_id=${paymentDetails?.id || 'unknown'}&payment_method_confirmed=true`;
 
     const { error, paymentIntent } = await stripe.confirmPayment({
       elements,
       confirmParams: {
-        return_url: returnUrl,
+        return_url: resolvedReturnUrl,
       },
       redirect: 'if_required',
     });
@@ -174,7 +176,9 @@ const StripeCheckoutForm = ({ paymentDetails, onSuccess, onError, onRequiresActi
         setMessageType('success');
         if (onSuccess) onSuccess(paymentIntent);
       } else if (paymentIntent.status === 'processing') {
-        setMessage("O seu pagamento está a ser processado. Serás notificado em breve.");
+        setMessage(
+          'Pagamento em processamento. Se escolheste MB WAY, confirma na app do telemóvel — o estado atualiza automaticamente assim que for aceite.'
+        );
         setMessageType('info');
         if (onSuccess) onSuccess(paymentIntent);
       } 
