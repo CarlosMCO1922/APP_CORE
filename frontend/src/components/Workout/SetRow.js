@@ -296,8 +296,8 @@ const CloseModalButton = styled.button`
 
 const PrescribedRepsNote = styled.div`
   font-size: 0.75rem;
-  color: ${({ theme }) => theme.colors.textMuted};
-  font-style: italic;
+  font-weight: 700;
+  color: ${({ theme }) => theme.colors.textSmall};
   margin-bottom: 6px;
   padding-left: 10px;
 `;
