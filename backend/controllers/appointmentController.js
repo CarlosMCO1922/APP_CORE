@@ -250,19 +250,39 @@ const internalCreateSignalPayment = async (appointmentInstance, staffIdRequestin
     });
     console.log(`Pagamento de sinal criado para consulta.`);
 
-    // WhatsApp: aviso "aguarda pagamento" (idempotente por coluna pendingWhatsAppSentAt no Payment)
+    // WhatsApp: mesmo aviso do email (sinal + link). Idempotente via pendingWhatsAppSentAt.
     try {
       const freshPayment = await db.Payment.findByPk(signalPayment.id);
       if (freshPayment && !freshPayment.pendingWhatsAppSentAt) {
-        const client = await db.User.findByPk(appointmentInstance.userId, { attributes: ['id', 'firstName', 'phone'] });
-        if (client?.phone) {
-          const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/$/, '');
-          const paymentUrl = `${frontendUrl}/meus-pagamentos?pay=${freshPayment.id}`;
-          const timeStr = String(appointmentInstance.time).substring(0, 5);
-          const body =
-            `Olá ${client.firstName || 'Cliente'}! A tua consulta em ${format(new Date(appointmentInstance.date), 'dd/MM/yyyy')} às ${timeStr} aguarda pagamento do sinal.\n` +
-            `Pagar aqui: ${paymentUrl}`;
-          const sent = await sendWhatsAppText({ to: client.phone, body });
+        const client = await db.User.findByPk(appointmentInstance.userId, {
+          attributes: ['id', 'firstName', 'phone', 'email', 'isExternalClient'],
+        });
+        const phone = client?.phone || appointmentInstance.guestPhone;
+        if (phone) {
+          const {
+            buildPaymentUrl,
+            buildSignalPaymentWhatsAppBody,
+          } = require('../utils/paymentWhatsApp');
+          const professional = appointmentInstance.professional
+            || (appointmentInstance.staffId
+              ? await db.Staff.findByPk(appointmentInstance.staffId, { attributes: ['firstName', 'lastName'] })
+              : null);
+          const guestEmail = appointmentInstance.guestEmail || (client?.isExternalClient ? client.email : null);
+          const paymentUrl = buildPaymentUrl(freshPayment, {
+            guestEmail,
+            preferPublic: !!appointmentInstance.guestEmail || !!client?.isExternalClient,
+          });
+          const body = buildSignalPaymentWhatsAppBody({
+            clientName: appointmentInstance.guestName || client?.firstName,
+            appointmentDate: appointmentInstance.date,
+            appointmentTime: appointmentInstance.time,
+            signalAmount: freshPayment.amount,
+            paymentUrl,
+            professionalName: professional
+              ? `${professional.firstName || ''} ${professional.lastName || ''}`.trim()
+              : null,
+          });
+          const sent = await sendWhatsAppText({ to: phone, body });
           if (sent.ok) {
             freshPayment.pendingWhatsAppSentAt = new Date();
             await freshPayment.save();

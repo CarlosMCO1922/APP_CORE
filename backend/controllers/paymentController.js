@@ -718,6 +718,7 @@ module.exports = {
   clientGetMyPayments,
   clientGetMyPendingPayments,
   createStripePaymentIntent,
-  clientAcceptPayment: clientAcceptNonStripePayment, 
+  clientAcceptPayment: clientAcceptNonStripePayment,
   stripeWebhookHandler,
+  ensureRemainingAppointmentPayment,
 };

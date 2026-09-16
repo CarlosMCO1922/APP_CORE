@@ -288,22 +288,27 @@ const CalendarWrapper = styled.div`
       margin-bottom: 16px;
       
       button {
-        background-color: transparent;
+        background-color: transparent !important;
         border: none;
-        color: ${({ theme }) => theme.colors.primary};
+        color: ${({ theme }) => theme.colors.primary} !important;
         font-size: 1rem;
         padding: 8px 12px;
         cursor: pointer;
         border-radius: 4px;
         transition: background-color 0.2s;
         
-        &:hover {
-          background-color: ${({ theme }) => theme.colors.buttonSecondaryBg};
+        &:hover,
+        &:focus,
+        &:active {
+          background-color: ${({ theme }) => theme.colors.buttonSecondaryBg} !important;
+          color: ${({ theme }) => theme.colors.primary} !important;
+          outline: none;
         }
         
         &:disabled {
           opacity: 0.3;
           cursor: not-allowed;
+          background: transparent !important;
         }
       }
       

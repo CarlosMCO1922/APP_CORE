@@ -55,35 +55,56 @@ const CalendarContainer = styled.div`
   background-color: ${({ theme }) => theme.colors.cardBackground};
   padding: 20px; border-radius: 12px; border: 1px solid ${({ theme }) => theme.colors.cardBorder};
 
-  /* Garantir tema escuro consistente (react-calendar) */
+  /* Tema escuro: anula fundos claros do Calendar.css (focus/disabled/hoje) */
   .react-calendar {
-    background: transparent;
-    border: none;
+    background: transparent !important;
+    border: none !important;
     color: ${({ theme }) => theme.colors.textMain};
   }
   .react-calendar__navigation button {
-    color: ${({ theme }) => theme.colors.primary};
+    color: ${({ theme }) => theme.colors.primary} !important;
+    background: transparent !important;
   }
   .react-calendar__navigation button:enabled:hover,
-  .react-calendar__navigation button:enabled:focus {
-    background-color: ${({ theme }) => theme.colors.background};
+  .react-calendar__navigation button:enabled:focus,
+  .react-calendar__navigation button:enabled:active {
+    background-color: ${({ theme }) => theme.colors.background} !important;
+    color: ${({ theme }) => theme.colors.primary} !important;
   }
-  .react-calendar__month-view__weekdays {
-    color: ${({ theme }) => theme.colors.primary};
+  .react-calendar__month-view__weekdays,
+  .react-calendar__month-view__weekdays__weekday {
+    color: ${({ theme }) => theme.colors.primary} !important;
+  }
+  .react-calendar__month-view__weekdays__weekday abbr {
+    text-decoration: none;
+    border-bottom: none !important;
   }
   .react-calendar__tile {
-    color: ${({ theme }) => theme.colors.textMain};
+    color: ${({ theme }) => theme.colors.textMain} !important;
+    background: transparent !important;
+  }
+  .react-calendar__tile:disabled {
+    background: transparent !important;
+    color: ${({ theme }) => theme.colors.textMuted} !important;
+    opacity: 0.4;
   }
   .react-calendar__month-view__days__day--neighboringMonth {
-    color: ${({ theme }) => theme.colors.textMuted};
+    color: ${({ theme }) => theme.colors.textMuted} !important;
+    background: transparent !important;
   }
   .react-calendar__tile:enabled:hover,
   .react-calendar__tile:enabled:focus {
-    background-color: ${({ theme }) => theme.colors.background};
+    background-color: ${({ theme }) => theme.colors.background} !important;
+    color: ${({ theme }) => theme.colors.primary} !important;
   }
   .react-calendar__tile--now {
-    background: ${({ theme }) => `${theme.colors.primary}33`};
-    border: 2px solid ${({ theme }) => theme.colors.primary};
+    background: ${({ theme }) => `${theme.colors.primary}2e`} !important;
+    border: 2px solid ${({ theme }) => theme.colors.primary} !important;
+    color: ${({ theme }) => theme.colors.primary} !important;
+  }
+  .react-calendar__tile--active {
+    background: ${({ theme }) => theme.colors.primary} !important;
+    color: ${({ theme }) => theme.colors.textDark} !important;
   }
 `;
 const TimeSlotsContainer = styled.div`

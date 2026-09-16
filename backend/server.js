@@ -93,6 +93,7 @@ const { notFound, errorHandler } = require('./middleware/errorHandler');
 const { cleanupExpiredDrafts } = require('./controllers/progressController');
 const { cleanupOldLogs } = require('./controllers/logController');
 const { runAppointment24hReminders } = require('./jobs/appointmentRemindersJob');
+const { runRemainingPaymentWhatsAppReminders } = require('./jobs/remainingPaymentWhatsAppJob');
 
 app.use(notFound);
 app.use(errorHandler);
@@ -168,6 +169,19 @@ const startCleanupJob = () => {
     runAppointment24hReminders().catch(err => logger.error('Erro no envio periódico de lembretes 24h:', err));
   }, APPOINTMENT_REMINDERS_INTERVAL);
   logger.info(`Lembretes 24h de consultas configurados (intervalo: ${APPOINTMENT_REMINDERS_INTERVAL / 1000 / 60} minutos)`);
+
+  // WhatsApp restante (75%) ~30 min após a hora da consulta
+  runRemainingPaymentWhatsAppReminders().catch(err =>
+    logger.error('Erro no envio inicial de WhatsApp do restante:', err)
+  );
+  setInterval(() => {
+    runRemainingPaymentWhatsAppReminders().catch(err =>
+      logger.error('Erro no envio periódico de WhatsApp do restante:', err)
+    );
+  }, APPOINTMENT_REMINDERS_INTERVAL);
+  logger.info(
+    `WhatsApp restante pós-consulta configurado (intervalo: ${APPOINTMENT_REMINDERS_INTERVAL / 1000 / 60} minutos)`
+  );
 };
 
 // Inicializar WebSocket server
