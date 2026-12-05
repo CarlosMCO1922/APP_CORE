@@ -225,6 +225,29 @@ export const adminBookClientForTrainingService = async (trainingId, userId, toke
   }
 };
 
+export const adminBookClientRecurringService = async (payload, token) => {
+  if (!token) throw new Error('Token de administrador não fornecido.');
+  if (!payload?.userId || payload.dayOfWeek === undefined || payload.dayOfWeek === '' || !payload.time || !payload.startDate || !payload.endDate) {
+    throw new Error('Cliente, dia da semana, hora e datas são obrigatórios.');
+  }
+  try {
+    const response = await fetch(`${API_URL}/trainings/admin-book-recurring`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'Erro ao inscrever o cliente de forma recorrente.');
+    return data;
+  } catch (error) {
+    logger.error('Erro em adminBookClientRecurringService:', error);
+    throw error;
+  }
+};
+
 export const adminCancelClientBookingService = async (trainingId, userId, token) => {
   if (!token) throw new Error('Token de administrador não fornecido.');
   if (!trainingId || !userId) throw new Error('ID do Treino e ID do Utilizador são obrigatórios.');

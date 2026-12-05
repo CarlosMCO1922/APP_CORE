@@ -10,9 +10,8 @@ import {
     FaDollarSign, FaUsers, FaCalendarDay,
     FaCalendarAlt, FaUserMd, FaDumbbell, FaCreditCard,
     FaRunning, FaRegCalendarCheck, FaUserPlus, FaCalendarCheck as FaCalendarCheckIcon,
-    FaClock,
+    FaClock, FaClipboardList,
 } from 'react-icons/fa';
-import ThemeToggler from '../components/Theme/ThemeToggler';
 
 
 // --- Styled Components ---
@@ -24,27 +23,8 @@ const PageContainer = styled.div`
   font-family: ${({ theme }) => theme.fonts.main};
   position: relative;
 
-  @media (max-width: 768px) {
-    padding: 20px 20px;
-  }
-  @media (max-width: 480px) {
-    padding: 15px 15px;
-  }
-`;
-
-const TogglerContainer = styled.div`
-  position: absolute;
-  top: 20px;
-  right: 40px;
-  z-index: 10;
-  
-  @media (max-width: 768px) {
-    right: 20px;
-    top: 15px;
-  }
-  @media (max-width: 480px) {
-    right: 15px;
-    top: 15px;
+  @media (max-width: 1100px) {
+    padding: 16px 14px 24px;
   }
 `;
 
@@ -53,18 +33,13 @@ const Title = styled.h1`
   color: ${({ theme }) => theme.colors.primary};
   margin-bottom: 10px;
   text-align: center;
-  padding-right: 80px; /* Espaço para o toggle */
-  padding-left: 20px; /* Balanceamento visual */
+  padding: 0 8px;
   
-  @media (max-width: 768px) {
-    font-size: 2.2rem;
-    padding-right: 70px;
-  }
-  @media (max-width: 480px) {
-    font-size: 1.8rem;
-    margin-bottom: 15px;
-    padding-right: 60px;
-    padding-left: 15px;
+  @media (max-width: 1100px) {
+    font-size: 1.55rem;
+    margin-bottom: 6px;
+    text-align: left;
+    padding: 0;
   }
 `;
 
@@ -74,77 +49,119 @@ const WelcomeMessage = styled.p`
   margin-bottom: 30px;
   text-align: center;
 
-  @media (max-width: 480px) {
-    font-size: 1rem;
-    margin-bottom: 20px;
+  @media (max-width: 1100px) {
+    font-size: 0.95rem;
+    margin-bottom: 16px;
+    text-align: left;
+  }
+`;
+
+const StaffEmail = styled.span`
+  @media (max-width: 1100px) {
+    display: none;
   }
 `;
 
 const AdminNavGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 20px;
-  margin-top: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+`;
+
+const ShortcutIcon = styled.span`
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: ${({ theme }) => theme.colors.primary}22;
+  color: ${({ theme }) => theme.colors.primary};
+  font-size: 1.15rem;
 `;
 
 const AdminNavLinkCard = styled(Link)`
   background-color: ${({ theme }) => theme.colors.cardBackground};
-  padding: 25px;
-  border-radius: 10px;
+  padding: 16px;
+  border-radius: 14px;
   text-decoration: none;
   color: ${({ theme }) => theme.colors.textMain};
+  border: 1px solid ${({ theme }) => theme.colors.cardBorder};
   box-shadow: ${({ theme }) => theme.boxShadow};
-  transition: transform 0.2s ease-in-out, background-color 0.2s ease-in-out;
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
   text-align: left;
-  min-height: 110px;
+  min-height: 84px;
 
   h2 {
-    color: ${({ theme }) => theme.colors.primary};
+    color: ${({ theme }) => theme.colors.textMain};
     margin: 0;
-    font-size: 1.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
-    width: 100%;
-    svg {
-        font-size: 1.3em;
-        flex-shrink: 0;
-    }
-    @media (max-width: 480px) {
-        font-size: 1.3rem;
-    }
+    font-size: 1.02rem;
+    font-weight: 650;
+  }
+
+  p {
+    margin: 3px 0 0;
+    color: ${({ theme }) => theme.colors.textMuted};
+    font-size: 0.78rem;
+    line-height: 1.3;
   }
 
   &:hover {
-    transform: translateY(-5px);
+    transform: translateY(-2px);
+    border-color: ${({ theme }) => theme.colors.primary};
     background-color: ${({ theme }) => theme.colors.cardBackgroundDarker};
+  }
+
+  &:active {
+    transform: scale(0.985);
   }
 `;
 
 const StatsOverviewContainer = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 20px;
-  margin-bottom: 40px;
-  margin-top: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+  margin-top: 8px;
+
+  @media (max-width: 1100px) {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 10px;
+    padding-bottom: 4px;
+    margin-bottom: 16px;
+
+    & > * {
+      flex: 0 0 78%;
+      scroll-snap-align: start;
+    }
+  }
 `;
 
 const StatCard = styled.div`
   background-color: ${({ theme }) => theme.colors.cardBackground};
   padding: 20px;
-  border-radius: 10px;
+  border-radius: 14px;
+  border: 1px solid ${({ theme }) => theme.colors.cardBorder};
+  border-left: 5px solid ${({ theme, color }) => color || theme.colors.primary};
   box-shadow: ${({ theme }) => theme.boxShadow};
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
   width: 100%;
-  border-left: 5px solid ${({ theme, color }) => color || theme.colors.primary};
   cursor: ${props => props.$clickable ? 'pointer' : 'default'};
   transition: transform 0.2s ease-in-out, background-color 0.2s ease-in-out;
 
@@ -265,6 +282,8 @@ const AdminDashboardPage = () => {
   const [statsError, setStatsError] = useState('');
 
   const isFullAdmin = ROLES_FULL_ADMIN.includes(authState.user?.role);
+  const isGoncalo = normalizeFirstNameKey(authState.user?.firstName) === 'goncalo';
+  const seesTrainingStats = isFullAdmin || isGoncalo;
 
   const fetchDashboardStats = useCallback(async () => {
     if (authState.token) {
@@ -277,27 +296,36 @@ const AdminDashboardPage = () => {
         const formattedStartDate = firstDayOfMonth.toISOString().split('T')[0];
         const formattedEndDate = lastDayOfMonth.toISOString().split('T')[0];
 
-        if (isFullAdmin) {
-          const [
-              totalPaidData,
-              weeklySignupsData,
-              todayTrainingsData,
-              todayAppointmentsData,
-              todayEnrollmentsData
-          ] = await Promise.all([
-            adminGetTotalPaid(authState.token, { startDate: formattedStartDate, endDate: formattedEndDate }),
-            adminGetCurrentWeekSignups(authState.token),
+        if (seesTrainingStats) {
+          const settled = await Promise.allSettled([
             adminGetTodayTrainingsCount(authState.token),
             adminGetTodayAppointmentsCount(authState.token),
-            adminGetTodayTrainingsEnrollmentsCount(authState.token)
+            adminGetTodayTrainingsEnrollmentsCount(authState.token),
+            isFullAdmin
+              ? adminGetTotalPaid(authState.token, { startDate: formattedStartDate, endDate: formattedEndDate })
+              : Promise.resolve(null),
+            adminGetCurrentWeekSignups(authState.token),
           ]);
-          setTotalPaidThisMonth(totalPaidData.totalPaid);
-          setWeeklySignups(weeklySignupsData.currentWeekSignups);
+          const valueOf = (result) => (result.status === 'fulfilled' ? result.value : null);
+          const todayTrainingsData = valueOf(settled[0]);
+          const todayAppointmentsData = valueOf(settled[1]);
+          const todayEnrollmentsData = valueOf(settled[2]);
+          const totalPaidData = valueOf(settled[3]);
+          const weeklySignupsData = valueOf(settled[4]);
+          const failed = settled.filter((result) => result.status === 'rejected').length;
+          if (totalPaidData) setTotalPaidThisMonth(totalPaidData.totalPaid);
+          if (weeklySignupsData) setWeeklySignups(weeklySignupsData.currentWeekSignups);
           setTodayEventsCount({
-              trainings: todayTrainingsData.todayTrainingsCount,
-              appointments: todayAppointmentsData.todayAppointmentsCount,
-              enrollments: todayEnrollmentsData.todayEnrollmentsCount
+              trainings: todayTrainingsData?.todayTrainingsCount ?? null,
+              appointments: todayAppointmentsData?.todayAppointmentsCount ?? null,
+              enrollments: todayEnrollmentsData?.todayEnrollmentsCount ?? null
           });
+          if (failed === settled.length) {
+            throw new Error('stats');
+          }
+          if (failed > 0) {
+            setStatsError('Algumas estatísticas não carregaram.');
+          }
         } else {
           const todayAppointmentsData = await adminGetTodayAppointmentsCount(authState.token);
           setTodayEventsCount({
@@ -313,7 +341,7 @@ const AdminDashboardPage = () => {
         setLoadingStats(false);
       }
     }
-  }, [authState.token, isFullAdmin]);
+  }, [authState.token, isFullAdmin, seesTrainingStats]);
 
   useEffect(() => {
     fetchDashboardStats();
@@ -326,14 +354,25 @@ const AdminDashboardPage = () => {
   const todayEventsTargetPath = getTodayEventsCardPath(authState.user);
   const goTodayEventsTarget = () => navigate(todayEventsTargetPath);
 
+  const shortcuts = [
+    { to: '/admin/calendario-geral', icon: FaCalendarAlt, title: 'Calendário', hint: 'Agenda do dia' },
+    (isFullAdmin || isGoncalo) && { to: '/admin/manage-trainings', icon: FaDumbbell, title: 'Treinos', hint: 'Inscrições e fila' },
+    { to: '/admin/manage-appointments', icon: FaCalendarCheckIcon, title: 'Consultas', hint: 'Marcações' },
+    { to: '/admin/appointment-requests', icon: FaRegCalendarCheck, title: 'Pedidos', hint: 'Por aprovar' },
+    { to: '/admin/availability-slots', icon: FaClock, title: 'Horários', hint: 'Disponibilidade' },
+    { to: '/admin/manage-users', icon: FaUsers, title: 'Clientes', hint: 'Fichas' },
+    { to: '/admin/manage-payments', icon: FaCreditCard, title: 'Pagamentos', hint: 'Recebidos' },
+    isFullAdmin && { to: '/admin/manage-staff', icon: FaUserMd, title: 'Equipa', hint: 'Acessos' },
+    isFullAdmin && { to: '/admin/manage-global-plans', icon: FaClipboardList, title: 'Planos', hint: 'Modelos' },
+    isFullAdmin && { to: '/admin/manage-exercises', icon: FaRunning, title: 'Exercícios', hint: 'Biblioteca' },
+  ].filter(Boolean);
+
   return (
     <PageContainer>
-      <TogglerContainer>
-        <ThemeToggler />
-      </TogglerContainer>
-      <Title>Administração CORE</Title>
+      <Title>{isFullAdmin ? 'Administração' : 'Início'}</Title>
       <WelcomeMessage>
-        Bem-vindo(a), {authState.user?.firstName || 'Admin'} ({authState.user?.email})!
+        Olá, {authState.user?.firstName || 'equipa'}
+        {authState.user?.email ? <StaffEmail> · {authState.user.email}</StaffEmail> : null}
       </WelcomeMessage>
 
       <StatsOverviewContainer>
@@ -365,7 +404,7 @@ const AdminDashboardPage = () => {
           </StatCard>
         )}
 
-        {isFullAdmin && (
+        {seesTrainingStats && (
           <StatCard color="#00A9FF"          >
             <StatTopRow>
               <StatIcon color="#00A9FF"><FaUserPlus /></StatIcon>
@@ -400,12 +439,12 @@ const AdminDashboardPage = () => {
               {totalTodayEvents !== null && !loadingStats && <StatValue>{totalTodayEvents}</StatValue>}
             </StatValueArea>
           </StatTopRow>
-          <StatLabel>{isFullAdmin ? 'Eventos Hoje (Total)' : 'Consultas Hoje'}</StatLabel>
+          <StatLabel>{seesTrainingStats ? 'Hoje' : 'Consultas hoje'}</StatLabel>
           {totalTodayEvents !== null && !loadingStats && (
             <StatSubLabel>
-              {isFullAdmin
-                ? `Treinos: ${todayEventsCount.trainings ?? '?'} · Consultas: ${todayEventsCount.appointments ?? '?'} · Inscritos: ${todayEventsCount.enrollments ?? '?'}`
-                : `Consultas: ${todayEventsCount.appointments ?? '?'}`}
+              {seesTrainingStats
+                ? `Treinos ${todayEventsCount.trainings ?? '?'} · Consultas ${todayEventsCount.appointments ?? '?'} · Inscritos ${todayEventsCount.enrollments ?? '?'}`
+                : `Consultas ${todayEventsCount.appointments ?? '?'}`}
             </StatSubLabel>
           )}
         </StatCard>
@@ -413,44 +452,15 @@ const AdminDashboardPage = () => {
       {statsError && !loadingStats && <ErrorText style={{maxWidth: '100%', marginBottom: '20px'}}>{statsError}</ErrorText>}
 
       <AdminNavGrid>
-        <AdminNavLinkCard to="/admin/calendario-geral">
-          <h2><FaCalendarAlt />Calendário Geral</h2>
-        </AdminNavLinkCard>
-        <AdminNavLinkCard to="/admin/manage-users">
-          <h2><FaUsers />Gerir Clientes</h2>
-        </AdminNavLinkCard>
-        {isFullAdmin && (
-          <AdminNavLinkCard to="/admin/manage-staff">
-            <h2><FaUserMd />Gerir Equipa</h2>
+        {shortcuts.map(({ to, icon: Icon, title, hint }) => (
+          <AdminNavLinkCard key={to} to={to}>
+            <ShortcutIcon><Icon /></ShortcutIcon>
+            <div>
+              <h2>{title}</h2>
+              <p>{hint}</p>
+            </div>
           </AdminNavLinkCard>
-        )}
-        {isFullAdmin && (
-          <AdminNavLinkCard to="/admin/manage-trainings">
-            <h2><FaDumbbell />Gerir Treinos</h2>
-          </AdminNavLinkCard>
-        )}
-        <AdminNavLinkCard to="/admin/manage-appointments">
-          <h2><FaCalendarCheckIcon />Gerir Consultas</h2>
-        </AdminNavLinkCard>
-        <AdminNavLinkCard to="/admin/availability-slots">
-          <h2><FaClock />Disponibilidade</h2>
-        </AdminNavLinkCard>
-        <AdminNavLinkCard to="/admin/manage-payments">
-          <h2><FaCreditCard />Gerir Pagamentos</h2>
-        </AdminNavLinkCard>
-        {isFullAdmin && (
-          <AdminNavLinkCard to="/admin/manage-global-plans">
-            <h2><FaCreditCard />Gerir Planos de treino</h2>
-          </AdminNavLinkCard>
-        )}
-        {isFullAdmin && (
-          <AdminNavLinkCard to="/admin/manage-exercises">
-            <h2><FaRunning />Gerir Exercícios Base</h2>
-          </AdminNavLinkCard>
-        )}
-        <AdminNavLinkCard to="/admin/appointment-requests">
-          <h2><FaRegCalendarCheck />Pedidos de Consulta</h2>
-        </AdminNavLinkCard>
+        ))}
       </AdminNavGrid>
     </PageContainer>
   );

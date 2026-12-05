@@ -102,6 +102,26 @@ const isAdminStaff = (req, res, next) => {
   }
 };
 
+const normalizeFirstName = (name) =>
+  String(name || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+/** Admin, ou o Gonçalo (responsável dos treinos de grupo). */
+const canManageGroupEnrollments = (req, res, next) => {
+  if (req.authContext && req.authContext.role === 'admin') {
+    return next();
+  }
+  if (req.staff && normalizeFirstName(req.staff.firstName) === 'goncalo') {
+    return next();
+  }
+  return res.status(403).json({
+    message: 'Acesso negado. Apenas administradores ou o responsável dos treinos.',
+  });
+};
+
 
 const isStaff = (req, res, next) => {
   if (req.authContext && ['admin', 'trainer', 'physiotherapist', 'employee', 'osteopata'].includes(req.authContext.role)) {
@@ -125,7 +145,8 @@ module.exports = {
   protect,
   optionalProtect,
   isAdminUser, 
-  isAdminStaff, 
+  isAdminStaff,
+  canManageGroupEnrollments,
   isStaff,
   isClientUser,
 };

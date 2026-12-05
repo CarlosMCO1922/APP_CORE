@@ -1,7 +1,7 @@
 // src/services/appointmentService.js
 import { logger } from '../utils/logger';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3001/';
+const API_URL = (process.env.REACT_APP_API_URL || 'http://localhost:3001').replace(/\/$/, '');
 
 export const clientRequestNewAppointment = async (requestData, token) => {
   if (!token) throw new Error('Token de cliente não fornecido para clientRequestNewAppointment.');

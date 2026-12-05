@@ -962,9 +962,11 @@ function PublicBookingWizard() {
                               <ServiceName>{t.name || `Treino ${t.id}`}</ServiceName>
                               <ServiceMeta>
                                 {t.date} {t.time ? String(t.time).substring(0, 5) : ''}
-                                {hasVacancies
-                                  ? ` • ${t.capacity - (t.participantsCount || 0)} vaga(s)`
-                                  : ' • Completo'}
+                                {t.signupsClosed
+                                  ? ' • Inscrições encerradas'
+                                  : hasVacancies
+                                    ? ` • ${Math.max(0, t.capacity - (t.participantsCount || 0))} vaga(s)`
+                                    : ' • Completo'}
                               </ServiceMeta>
                             </div>
                           </ServiceLabel>

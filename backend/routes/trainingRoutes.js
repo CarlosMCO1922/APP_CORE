@@ -3,7 +3,7 @@ const express = require('express');
 const router = express.Router();
 const trainingController = require('../controllers/trainingController');
 const workoutPlanController = require('../controllers/workoutPlanController'); // Adicionar
-const { protect, isAdminStaff, isClientUser, isStaff } = require('../middleware/authMiddleware');
+const { protect, isAdminStaff, isClientUser, isStaff, canManageGroupEnrollments } = require('../middleware/authMiddleware');
 
 // --- Inscrições de visitantes (treino experimental) - rotas antes de /:id ---
 router.get('/guest-signups/pending', protect, isStaff, trainingController.getGuestSignupsPending);
@@ -15,6 +15,7 @@ router.patch('/guest-signups/:id/propose-reschedule', protect, isStaff, training
 router.get('/public-list', trainingController.getAllTrainingsPublic);
 router.get('/', protect, trainingController.getAllTrainings);
 router.post('/', protect, isAdminStaff, trainingController.createTraining);
+router.post('/admin-book-recurring', protect, canManageGroupEnrollments, trainingController.adminBookClientRecurring);
 router.get('/:id', protect, trainingController.getTrainingById);
 router.post('/:id/book', protect, isClientUser, trainingController.bookTraining);
 router.delete('/:id/book', protect, isClientUser, trainingController.cancelTrainingBooking);
@@ -27,34 +28,34 @@ router.post('/:masterTrainingId/subscribe-recurring', /* protect, isClientUser, 
 router.post(
     '/:trainingId/admin-book-client',
     protect,
-    isAdminStaff,
+    canManageGroupEnrollments,
     trainingController.adminBookClientForTraining
 );
 router.delete(
     '/:trainingId/admin-cancel-booking/:userId', // :userId para identificar qual cliente remover
     protect,
-    isAdminStaff,
+    canManageGroupEnrollments,
     trainingController.adminCancelClientBooking
 );
 
 router.get(
     '/stats/current-week-signups',
     protect,
-    isAdminStaff,
+    canManageGroupEnrollments,
     trainingController.getCurrentWeekSignups
 );
 
 router.get(
     '/stats/today-count',
     protect,
-    isAdminStaff,
+    canManageGroupEnrollments,
     trainingController.getTodayTrainingsCount
 );
 
 router.get(
     '/stats/today-enrollments-count',
     protect,
-    isAdminStaff,
+    canManageGroupEnrollments,
     trainingController.getTodayTrainingsEnrollmentsCount
 );
 
@@ -68,13 +69,13 @@ router.get(
 router.get(
     '/:trainingId/waitlist',
     protect,
-    isAdminStaff,
+    canManageGroupEnrollments,
     trainingController.adminGetTrainingWaitlist
 );
 router.post( 
     '/:trainingId/waitlist/promote',
     protect,
-    isAdminStaff,
+    canManageGroupEnrollments,
     trainingController.adminPromoteFromWaitlist
 );
 module.exports = router;

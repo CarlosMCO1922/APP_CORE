@@ -1,13 +1,10 @@
 /* src/index.css */
-/* Forçar tema escuro em todos os dispositivos */
-html {
-  color-scheme: dark !important;
+html,
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
-html[data-theme] {
-  color-scheme: dark !important;
-}
-* {
-  color-scheme: dark !important;
+html[data-theme="light"] {
+  color-scheme: light;
 }
 
 body {
@@ -71,48 +68,15 @@ input, select, textarea {
   font-size: 16px !important; /* Previne zoom automático no iOS */
 }
 
-/* Touch targets mínimos para mobile (44x44px recomendado) */
-@media (max-width: 768px) {
+/* Touch targets em telemóvel e tablet, sem rebentar botões compactos com ícone */
+@media (max-width: 1100px) {
   button, a[role="button"], [role="button"] {
     min-height: 44px;
-    min-width: 44px;
   }
-  
-  /* Botões pequenos (ícones) podem ser menores mas com padding adequado */
-  button[aria-label], button[title] {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 8px;
-  }
-  
-  /* Ajustes de tamanho de fonte para mobile - mais compacto mas legível */
-  h1 {
-    font-size: 1.75rem !important;
-  }
-  
-  h2 {
-    font-size: 1.4rem !important;
-  }
-  
-  h3 {
-    font-size: 1.2rem !important;
-  }
-  
-  /* Botões com tamanhos mais apropriados */
-  button, .button, a.button {
-    font-size: 0.9rem !important;
-    padding: 10px 18px !important;
-  }
-  
-  /* Inputs e labels */
-  input, select, textarea {
-    font-size: 15px !important;
-    padding: 12px 14px !important;
-  }
-  
-  label {
-    font-size: 0.9rem !important;
-  }
+
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; }
+  h3 { font-size: 1.12rem; }
 }
 
 /* Scrollbars mais finas em mobile */
@@ -280,9 +244,18 @@ input, select, textarea {
   /* Padding bottom para não sobrepor com BottomNav em mobile */
   padding-bottom: max(env(safe-area-inset-bottom), 0px);
   
-  @media (max-width: 768px) {
-    padding-bottom: max(calc(env(safe-area-inset-bottom) + 70px), 70px);
+  @media (max-width: 1100px) {
+    padding-bottom: max(calc(env(safe-area-inset-bottom) + 76px), 76px);
   }
+}
+
+.page-transition {
+  animation: pageIn 0.28s ease;
+}
+
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
 }
 
 /* --- Fim os Estilos para o React Calendar --- */

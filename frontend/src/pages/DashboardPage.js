@@ -15,11 +15,13 @@ import {
 } from '../services/trainingService'; 
 import { FaCalendarAlt, FaRunning, FaUserMd, FaRegCalendarCheck, 
     FaRegClock, FaExclamationTriangle, FaCreditCard, FaUsers, 
-    FaInfoCircle, FaTimes, FaPlusSquare, FaEye, FaTrashAlt, FaRedo, FaPencilAlt
+    FaInfoCircle, FaTimes, FaPlusSquare, FaEye, FaTrashAlt, FaRedo, FaChartLine,
+    FaHourglassHalf, FaUserPlus, FaDumbbell
 } from 'react-icons/fa';
 import moment from 'moment';
 import 'moment/locale/pt';
 import ConfirmationModal from '../components/Common/ConfirmationModal';
+import { spotsLeft, isSignupClosed, BOOK_CONFIRM_MESSAGE, WAITLIST_CONFIRM_MESSAGE } from '../utils/trainingSignup';
 
 
 // --- Styled Components (do teu ficheiro original) ---
@@ -31,8 +33,8 @@ const PageContainer = styled.div`
   font-family: ${({ theme }) => theme.fonts.main};
   position: relative;
 
-  @media (max-width: 768px) {
-    padding: 20px 20px;
+  @media (max-width: 1100px) {
+    padding: 16px 16px 28px;
   }
   @media (max-width: 480px) {
     padding: 15px 15px;
@@ -56,18 +58,58 @@ const TogglerContainer = styled.div`
 `;
 
 const Header = styled.header`
-  margin-bottom: 30px;
-  padding-bottom: 20px;
-  padding-right: 80px; /* Espaço para o toggle */
+  margin-bottom: 18px;
+  padding-bottom: 12px;
   border-bottom: 1px solid ${({ theme }) => theme.colors.cardBorder};
-  text-align: center;
-  
-  @media (max-width: 768px) {
-    padding-right: 70px;
+  text-align: left;
+`;
+
+const QuickGrid = styled.nav`
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
   }
-  @media (max-width: 480px) {
-    padding-right: 60px;
+`;
+
+const QuickCard = styled(Link)`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  padding: 14px;
+  border-radius: 14px;
+  text-decoration: none;
+  color: ${({ theme }) => theme.colors.textMain};
+  background: ${({ theme }) => theme.colors.cardBackground};
+  border: 1px solid ${({ theme }) => theme.colors.cardBorder};
+  transition: transform 0.18s ease, border-color 0.18s ease;
+
+  svg {
+    flex-shrink: 0;
+    font-size: 1.25rem;
+    color: ${({ theme }) => theme.colors.primary};
   }
+
+  strong {
+    display: block;
+    font-size: 0.98rem;
+  }
+
+  span {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.75rem;
+    color: ${({ theme }) => theme.colors.textMuted};
+    font-weight: 500;
+  }
+
+  &:hover { border-color: ${({ theme }) => theme.colors.primary}; }
+  &:active { transform: scale(0.985); }
 `;
 
 const Title = styled.h1`
@@ -131,6 +173,11 @@ const BookingList = styled.ul`
   &::-webkit-scrollbar {
     display: none; 
   }
+
+  @media (max-width: 1100px) {
+    flex-direction: column;
+    overflow: visible;
+  }
 `;
 const BookingItem = styled.li`
   background-color: ${({ theme }) => theme.colors.cardBackground};
@@ -188,11 +235,9 @@ const UpcomingEventItem = styled.li`
   width: calc(100% / 3 - 14px); // Mostra 3 itens de cada vez (ajusta o 14px se o 'gap' for diferente de 20px)
   scroll-snap-align: start; // Define o ponto de "íman"
 
-  @media (max-width: 1024px) {
-    width: calc(100% / 2 - 10px); // Mostra 2 itens em tablets
-  }
-  @media (max-width: 768px) {
-    width: 80%; // Mostra 1 item de cada vez em mobile, com um vislumbre do próximo
+  @media (max-width: 1100px) {
+    width: 100%;
+    min-height: 0;
   }
 
 
@@ -408,6 +453,11 @@ const ItemList = styled.ul`
   &::-webkit-scrollbar {
     display: none;
   }
+
+  @media (max-width: 1100px) {
+    flex-direction: column;
+    overflow: visible;
+  }
 `;
 
 // Dentro de DashboardPage.js
@@ -428,11 +478,9 @@ const ItemCard = styled.li`
   width: calc(100% / 3 - 14px);
   scroll-snap-align: start;
 
-  @media (max-width: 1024px) {
-    width: calc(100% / 2 - 10px);
-  }
-  @media (max-width: 768px) {
-    width: 80%;
+  @media (max-width: 1100px) {
+    width: 100%;
+    min-height: 0;
   }
 
   h3 { 
@@ -525,7 +573,7 @@ const NavButton = styled.button`
     right: -20px;
   }
 
-  @media (max-width: 480px) {
+  @media (max-width: 1100px) {
     display: none;
   }
 `;
@@ -563,13 +611,42 @@ const PlanLink = styled(Link)`
   }
 `;
 
+const TouchAction = styled.button`
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid ${({ theme, $primary }) => ($primary ? theme.colors.primary : theme.colors.cardBorder)};
+  background: ${({ theme, $primary, $waitlist }) => (
+    $waitlist ? theme.colors.warning : $primary ? theme.colors.primary : theme.colors.buttonSecondaryBg
+  )};
+  color: ${({ theme, $primary, $waitlist }) => (
+    $primary || $waitlist ? theme.colors.textDark : theme.colors.textMain
+  )};
+  font-weight: 650;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  flex: 1;
+
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+`;
+
 const CancelButton = styled.button`
   background: none;
-  border: none;
+  border: 1px solid ${({ theme }) => theme.colors.error};
   color: ${({ theme }) => theme.colors.error};
   cursor: pointer;
-  font-size: 1.2rem;
-  padding: 5px;
+  font-size: 0.85rem;
+  font-weight: 650;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   transition: all 0.2s;
   &:hover:not(:disabled) {
     color: #ff8a8a;
@@ -608,6 +685,7 @@ const DashboardPage = () => {
     const [selectedTrainingForDetails, setSelectedTrainingForDetails] = useState(null);
     const [showCancelConfirmModal, setShowCancelConfirmModal] = useState(false);
     const [showBookConfirmModal, setShowBookConfirmModal] = useState(false);
+    const [bookConfirmWaitlist, setBookConfirmWaitlist] = useState(false);
     const [trainingToAction, setTrainingToAction] = useState(null);
 
     const fetchPageData = useCallback(async () => {
@@ -633,12 +711,11 @@ const DashboardPage = () => {
             });
             setPendingPayments(pendingPaymentsData || []);
             
-            // Filtrar apenas treinos futuros com vagas disponíveis
+            // Treinos futuros ainda abertos (vaga ou fila de espera). Encerram 3h antes.
             const now = new Date();
             const available = (allTrainingsData || []).filter(training => {
-                const trainingDate = new Date(`${training.date}T${training.time}`);
-                const spotsAvailable = training.capacity - (training.participants?.length || 0);
-                return trainingDate >= now && spotsAvailable > 0;
+                const trainingDate = new Date(`${String(training.date).slice(0, 10)}T${String(training.time).slice(0, 5)}`);
+                return trainingDate >= now && !isSignupClosed(training);
             }).sort((a, b) => {
                 const dateA = new Date(`${a.date}T${a.time}`);
                 const dateB = new Date(`${b.date}T${b.time}`);
@@ -725,8 +802,9 @@ const upcomingEvents = useMemo(() => {
         }
     };
 
-    const handleBookTraining = (trainingId) => {
+    const handleBookTraining = (trainingId, waitlist = false) => {
         setTrainingToAction(trainingId);
+        setBookConfirmWaitlist(waitlist);
         setShowBookConfirmModal(true);
     };
 
@@ -738,8 +816,8 @@ const upcomingEvents = useMemo(() => {
         setError('');
         setShowBookConfirmModal(false);
         try {
-            await bookTrainingService(trainingId, authState.token);
-            setPageMessage("Inscrição no treino realizada com sucesso!");
+            const result = await bookTrainingService(trainingId, authState.token);
+            setPageMessage(result?.message || "Inscrição no treino realizada com sucesso!");
             await fetchPageData();
         } catch (err) {
             setError(err.message || "Falha ao inscrever no treino.");
@@ -811,8 +889,27 @@ const upcomingEvents = useMemo(() => {
     return (
         <PageContainer>
             <Header>
-                <WelcomeMessage><strong>Bem-vindo(a) de volta, {authState.user?.firstName || 'Utilizador'}!</strong></WelcomeMessage>
+                <WelcomeMessage><strong>Olá, {authState.user?.firstName || 'atleta'}</strong></WelcomeMessage>
             </Header>
+
+            <QuickGrid>
+              <QuickCard to="/calendario">
+                <FaCalendarAlt />
+                <div><strong>Agendar</strong><span>Treino ou consulta</span></div>
+              </QuickCard>
+              <QuickCard to="/meus-treinos">
+                <FaDumbbell />
+                <div><strong>Treinos</strong><span>O que já está marcado</span></div>
+              </QuickCard>
+              <QuickCard to="/meus-pagamentos">
+                <FaCreditCard />
+                <div><strong>Pagamentos</strong><span>Pendentes e histórico</span></div>
+              </QuickCard>
+              <QuickCard to="/meu-progresso-detalhado">
+                <FaChartLine />
+                <div><strong>Progresso</strong><span>Cargas e evolução</span></div>
+              </QuickCard>
+            </QuickGrid>
 
             {error && <ErrorText>{error}</ErrorText>}
             {pageMessage && <MessageText>{pageMessage}</MessageText>}
@@ -861,7 +958,7 @@ const upcomingEvents = useMemo(() => {
                                               disabled={actionLoading === event.id}
                                               title="Cancelar inscrição"
                                           >
-                                              {actionLoading === event.id ? 'A cancelar...' : <FaTrashAlt />}
+                                              <FaTrashAlt /> {actionLoading === event.id ? 'A cancelar...' : 'Cancelar'}
                                           </CancelButton>
                                       )}
                                   </EventActions>
@@ -888,27 +985,33 @@ const upcomingEvents = useMemo(() => {
 
                           <ItemList ref={seriesSliderRef}>
                               {availableTrainings.map(training => {
-                                const spotsAvailable = training.capacity - (training.participants?.length || 0);
+                                const spotsAvailable = spotsLeft(training);
+                                const full = spotsAvailable <= 0;
                                 const trainingDate = moment(`${training.date}T${training.time}`);
                                 
                                 return (
                                     <ItemCard key={training.id} itemType="training">
                                         <div>
                                             <h3>{training.name}</h3>
+                                            <p><FaRegClock /> {trainingDate.locale('pt').format('ddd D MMM · HH:mm')}</p>
+                                            <p>{full ? 'Cheio · fila de espera' : `${spotsAvailable} vaga(s)`}</p>
                                         </div>
                                         <EventActions>
-                                            <IconButton 
+                                            <TouchAction
+                                                type="button"
                                                 onClick={() => {
                                                     setSelectedTrainingForDetails(training);
                                                     setShowTrainingDetailsModal(true);
                                                 }}
-                                                title="Ver Detalhes"
                                             >
-                                                <FaInfoCircle />
-                                            </IconButton>
-                                            <IconButton 
+                                                <FaInfoCircle /> Detalhes
+                                            </TouchAction>
+                                            <TouchAction
+                                                type="button"
+                                                $primary={!full}
+                                                $waitlist={full}
                                                 onClick={() => {
-                                                    if (training.trainingSeriesId) {
+                                                    if (training.trainingSeriesId && !full) {
                                                         handleOpenSeriesSubscriptionModal({ 
                                                             id: training.trainingSeriesId,
                                                             name: training.name,
@@ -920,14 +1023,13 @@ const upcomingEvents = useMemo(() => {
                                                             seriesEndDate: training.date
                                                         });
                                                     } else {
-                                                        // Inscrição simples
-                                                        handleBookTraining(training.id);
+                                                        handleBookTraining(training.id, full);
                                                     }
                                                 }}
-                                                title="Inscrever-me"
                                             >
-                                                <FaPencilAlt />
-                                            </IconButton>
+                                                {full ? <FaHourglassHalf /> : <FaUserPlus />}
+                                                {full ? 'Fila de espera' : 'Inscrever'}
+                                            </TouchAction>
                                         </EventActions>
                                     </ItemCard>
                                 );
@@ -935,7 +1037,7 @@ const upcomingEvents = useMemo(() => {
                           </ItemList>
                       </SliderContainer>
                   ) : (
-                      <NoItemsText>De momento, não há treinos disponíveis com vagas.</NoItemsText>
+                      <NoItemsText>De momento, não há treinos abertos.</NoItemsText>
                   )
               )}
             </Section>
@@ -1011,8 +1113,8 @@ const upcomingEvents = useMemo(() => {
                     }
                 }}
                 onConfirm={handleBookTrainingConfirm}
-                title="Inscrever no Treino"
-                message="Confirmas a inscrição neste treino?"
+                title={bookConfirmWaitlist ? 'Fila de espera' : 'Inscrever no Treino'}
+                message={bookConfirmWaitlist ? WAITLIST_CONFIRM_MESSAGE : BOOK_CONFIRM_MESSAGE}
                 confirmText="Confirmar"
                 cancelText="Cancelar"
                 danger={false}

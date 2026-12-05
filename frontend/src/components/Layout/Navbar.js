@@ -15,7 +15,8 @@ import ThemeToggler from '../Theme/ThemeToggler';
 import moment from 'moment';
 
 const Nav = styled.nav`
-  background-color: ${({ theme }) => theme.colors.background};
+  background-color: ${({ theme }) => theme.colors.cardBackground};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.cardBorder};
   padding: 0.75rem 1.5rem;
   display: flex;
   justify-content: space-between;
@@ -24,9 +25,8 @@ const Nav = styled.nav`
   top: 0;
   z-index: 1000;
   
-  /* Esconder Navbar completa em mobile (será substituída por BottomNav) */
-  @media (max-width: 768px) {
-    display: none;
+  @media (max-width: 1100px) {
+    padding: 0.55rem 0.9rem;
   }
 `;
 
@@ -55,7 +55,7 @@ const DesktopNavLinks = styled.div`
   gap: 0.5rem;
   justify-content: flex-end;
   flex-grow: 1;
-  @media (max-width: 1024px) { display: none; }
+  @media (max-width: 1100px) { display: none; }
 `;
 
 const NavItem = styled.div`
@@ -174,7 +174,8 @@ const DropdownLink = styled(Link)`
 
 const HamburgerIcon = styled.div`
   display: none;
-  @media (max-width: 1024px) { display: block; font-size: 1.8rem; cursor: pointer; }
+  color: ${({ theme }) => theme.colors.primary};
+  @media (max-width: 1100px) { display: flex; align-items: center; font-size: 1.45rem; cursor: pointer; min-width: 44px; min-height: 44px; justify-content: center; }
 `;
 
 const MobileMenuOverlay = styled.div`

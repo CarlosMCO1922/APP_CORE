@@ -56,7 +56,7 @@ const CalendarHeader = styled.div`
   background-color: ${({ theme }) => theme.colors.cardBackground};
   gap: 12px;
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     padding: 8px 10px;
     gap: 6px;
   }
@@ -77,7 +77,7 @@ const HeaderTop = styled.div`
   flex-wrap: wrap;
   gap: 15px;
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     flex-direction: column;
     gap: 12px;
     align-items: stretch;
@@ -90,7 +90,7 @@ const MobileRow = styled.div`
   gap: 6px;
   width: 100%;
   
-  @media (min-width: 769px) {
+  @media (min-width: 1101px) {
     display: none;
   }
 `;
@@ -101,7 +101,7 @@ const DesktopRow = styled.div`
   gap: 15px;
   flex: 1;
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     display: none;
   }
 `;
@@ -112,7 +112,7 @@ const FilterContainer = styled.div`
   align-items: center;
   flex-wrap: wrap;
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     width: 100%;
     justify-content: space-between;
     gap: 4px;
@@ -124,7 +124,7 @@ const FilterLabel = styled.span`
   color: ${({ theme }) => theme.colors.textMuted};
   font-weight: 500;
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     display: none;
   }
 `;
@@ -153,21 +153,17 @@ const FilterButton = styled.button`
     transform: translateY(-1px);
   }
   
-  @media (max-width: 768px) {
-    padding: 6px 6px;
-    font-size: 0.65rem;
+  @media (max-width: 1100px) {
+    padding: 8px 10px;
+    font-size: 0.82rem;
     flex: 1;
     justify-content: center;
     min-width: 0;
-    min-height: 40px;
-    gap: 3px;
-    
-    span {
-      display: none;
-    }
-    
+    min-height: 44px;
+    gap: 6px;
+
     svg {
-      font-size: 1.05rem;
+      font-size: 1rem;
       flex-shrink: 0;
     }
   }
@@ -196,7 +192,7 @@ const DateFilterInput = styled.input`
     box-shadow: 0 0 0 2px ${({ theme }) => theme.colors.primaryFocusRing || 'rgba(212, 175, 55, 0.2)'};
   }
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     padding: 5px 8px;
     font-size: 0.7rem;
     min-height: 30px;
@@ -232,13 +228,12 @@ const DatePickerButton = styled.button`
     box-shadow: 0 0 0 2px ${({ theme }) => theme.colors.primaryFocusRing || 'rgba(212, 175, 55, 0.2)'};
   }
 
-  @media (max-width: 768px) {
-    width: auto;
-    height: 40px;
-    min-height: 40px;
-    min-width: 0;
-    flex: 1;
-    font-size: 1.05rem;
+  @media (max-width: 1100px) {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    min-width: 44px;
+    flex: 0 0 44px;
   }
 
   svg {
@@ -262,7 +257,7 @@ const HeaderLeft = styled.div`
   gap: 15px;
   flex: 1;
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     gap: 8px;
     flex: 1;
     min-width: 0;
@@ -278,9 +273,9 @@ const HeaderTitle = styled.h2`
   text-align: center;
   flex: 1;
   
-  @media (max-width: 768px) {
-    min-width: auto;
-    font-size: 0.8rem;
+  @media (max-width: 1100px) {
+    min-width: 0;
+    font-size: 1rem;
     flex: 1;
     text-align: center;
     white-space: nowrap;
@@ -316,15 +311,12 @@ const NavigationButton = styled.button`
     cursor: not-allowed;
   }
   
-  @media (max-width: 768px) {
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
-    min-height: 32px;
-    
-    svg {
-      font-size: 0.75rem;
-    }
+  @media (max-width: 1100px) {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    flex-shrink: 0;
   }
 `;
 
@@ -345,10 +337,11 @@ const TodayButton = styled.button`
     transform: translateY(-2px);
   }
   
-  @media (max-width: 768px) {
-    padding: 6px 10px;
-    font-size: 0.7rem;
-    min-height: 32px;
+  @media (max-width: 1100px) {
+    padding: 0 14px;
+    font-size: 0.85rem;
+    min-height: 44px;
+    flex-shrink: 0;
   }
 `;
 
@@ -360,7 +353,7 @@ const ViewButtons = styled.div`
   border-radius: 8px;
   border: 1px solid ${({ theme }) => theme.colors.cardBorder};
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     gap: 2px;
     padding: 2px;
     width: 100%;
@@ -394,17 +387,12 @@ const ViewButton = styled.button`
       $isActive ? theme.colors.textDark : theme.colors.textMain};
   }
   
-  @media (max-width: 768px) {
-    padding: 10px 18px !important;
-    font-size: 0.75rem !important;
+  @media (max-width: 1100px) {
+    padding: 8px 6px;
+    font-size: 0.78rem;
     flex: 1;
     min-width: 0;
-    min-height: 30px;
-    text-align: center;
-    
-    svg {
-      display: none;
-    }
+    min-height: 44px;
   }
 `;
 
@@ -436,7 +424,7 @@ const WeekdayHeader = styled.div`
     border-right: none;
   }
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     padding: 6px 2px;
     font-size: 0.7rem;
   }
@@ -452,7 +440,7 @@ const MonthGrid = styled.div`
   gap: 1px;
   background-color: ${({ theme }) => theme.colors.cardBorder};
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     grid-auto-rows: minmax(80px, 1fr);
   }
 `;
@@ -466,7 +454,7 @@ const DayCell = styled.div`
   transition: all 0.2s ease;
   border: 2px solid transparent;
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     padding: 2px;
     min-height: 80px;
   }
@@ -492,7 +480,7 @@ const DayCell = styled.div`
     z-index: 1;
   }
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     min-height: 80px;
     padding: 6px;
   }
@@ -505,7 +493,7 @@ const DayNumber = styled.div`
     $isToday ? theme.colors.primary : theme.colors.textMain};
   margin-bottom: 4px;
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     font-size: 0.8rem;
   }
 `;
@@ -549,12 +537,12 @@ const EventChip = styled.div`
   }
   
   .event-text {
-    @media (max-width: 768px) {
+    @media (max-width: 1100px) {
       display: none;
     }
   }
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     font-size: 0.7rem;
     padding: 3px 6px;
     min-width: 20px;
@@ -588,7 +576,7 @@ const WeekHeader = styled.div`
   border-bottom: 2px solid ${({ theme }) => theme.colors.cardBorder};
   background-color: ${({ theme }) => theme.colors.cardBackgroundDarker || theme.colors.cardBackground};
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     grid-template-columns: 60px repeat(7, 1fr);
   }
 `;
@@ -601,7 +589,7 @@ const TimeColumn = styled.div`
   color: ${({ theme }) => theme.colors.primary};
   font-size: 0.85rem;
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     padding: 4px 2px;
     font-size: 0.75rem;
   }
@@ -616,7 +604,7 @@ const WeekDayHeader = styled.div`
     border-right: none;
   }
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     padding: 6px 2px;
   }
 `;
@@ -656,7 +644,7 @@ const WeekGrid = styled.div`
   overscroll-behavior: contain;
   position: relative;
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     grid-template-columns: 60px repeat(7, 1fr);
   }
 `;
@@ -670,7 +658,7 @@ const TimeSlot = styled.div`
   text-align: center;
   min-height: 60px;
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     min-height: 50px;
     font-size: 0.65rem;
     padding: 1px 2px;
@@ -683,7 +671,7 @@ const WeekDayColumn = styled.div`
   min-height: 60px;
   overflow: visible;
 
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     min-height: 50px;
   }
 
@@ -728,12 +716,12 @@ const WeekEvent = styled.div`
     overflow: hidden;
     text-overflow: ellipsis;
     
-    @media (max-width: 768px) {
+    @media (max-width: 1100px) {
       display: none;
     }
   }
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     font-size: 0.75rem;
     padding: 4px 6px;
     justify-content: center;
@@ -755,7 +743,7 @@ const DayHeader = styled.div`
   border-bottom: 2px solid ${({ theme }) => theme.colors.cardBorder};
   background-color: ${({ theme }) => theme.colors.cardBackgroundDarker || theme.colors.cardBackground};
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     grid-template-columns: 60px 1fr;
   }
 `;
@@ -767,7 +755,7 @@ const DayGrid = styled.div`
   overflow-y: auto;
   overscroll-behavior: contain;
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     grid-template-columns: 60px 1fr;
   }
 `;
@@ -783,7 +771,7 @@ const AgendaView = styled.div`
   padding: 0;
   overscroll-behavior: contain;
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     padding: 0;
   }
 `;
@@ -805,7 +793,7 @@ const AgendaDateHeader = styled.div`
   background: ${({ theme }) => theme.colors.cardBackground};
   box-shadow: 0 6px 12px rgba(0,0,0,0.18);
   
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     font-size: 1.1rem;
   }
 `;
@@ -829,8 +817,13 @@ const AgendaEventCard = styled.div`
     border-left-width: 6px;
   }
 
-  @media (max-width: 768px) {
-    padding: 12px;
+  &:active {
+    transform: scale(0.985);
+  }
+
+  @media (max-width: 1100px) {
+    padding: 14px 12px;
+    min-height: 72px;
   }
 `;
 
@@ -843,7 +836,7 @@ const AgendaEventTime = styled.div`
   align-items: center;
   gap: 8px;
 
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     font-size: 0.85rem;
   }
 `;
@@ -864,7 +857,7 @@ const AgendaEventTitle = styled.div`
         : theme.colors.success};
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 1100px) {
     font-size: 1rem;
     gap: 8px;
   }
@@ -1581,6 +1574,8 @@ const CustomCalendar = ({
           <FilterButton
             $isActive={showTrainings}
             onClick={() => setShowTrainings(v => !v)}
+            aria-label="Filtrar treinos"
+            aria-pressed={showTrainings}
           >
             <FaUsers style={{ fontSize: '0.85rem' }} />
             <span>Treinos</span>
@@ -1588,6 +1583,8 @@ const CustomCalendar = ({
           <FilterButton
             $isActive={showAppointments}
             onClick={() => setShowAppointments(v => !v)}
+            aria-label="Filtrar consultas"
+            aria-pressed={showAppointments}
           >
             <FaUserMd style={{ fontSize: '0.85rem' }} />
             <span>Consultas</span>

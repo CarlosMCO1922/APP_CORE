@@ -3,11 +3,20 @@ const { Op } = require('sequelize');
 const db = require('../models');
 const { startOfWeek, endOfWeek, format } = require('date-fns');
 const { _internalCreateNotification } = require('./notificationController');
+const { DateTime } = require('luxon');
 const {
+  APP_TIMEZONE,
+  isSignupClosed,
   isSignupClosedWithinOneHour,
   hasTrainingStartedOrPassed,
   todayDateStringInAppTimezone,
+  normalizeTimeHM,
 } = require('../utils/trainingScheduleTime');
+
+const SIGNUP_CLOSED_MESSAGE =
+  'As inscrições fecham 3 horas antes do início do treino. Já não é possível inscrever neste horário.';
+const WAITLIST_MESSAGE =
+  'O treino está cheio. Ficaste na fila de espera e serás avisado se abrir uma vaga.';
 
 
 const createTraining = async (req, res) => {
@@ -103,6 +112,7 @@ const getAllTrainingsPublic = async (req, res) => {
         capacity: t.capacity,
         participantsCount,
         hasVacancies: participantsCount < t.capacity && !signupsClosed,
+        signupsClosed,
         instructor: t.instructor ? { id: t.instructor.id, firstName: t.instructor.firstName, lastName: t.instructor.lastName } : null,
       };
     });
@@ -171,6 +181,7 @@ const getAllTrainings = async (req, res) => {
         return {
             ...trainingJSON,
             participantsCount: trainingJSON.participants ? trainingJSON.participants.length : 0,
+            signupsClosed: isSignupClosed(trainingJSON.date, trainingJSON.time),
         };
     });
 
@@ -448,10 +459,8 @@ const bookTraining = async (req, res) => {
     }
 
     // Bloquear inscrições a partir de 1h antes do início (hora local Portugal / Europe/Lisbon, não UTC do servidor)
-    if (isSignupClosedWithinOneHour(training.date, training.time)) {
-      return res.status(400).json({
-        message: 'As inscrições fecham 1 hora antes do início do treino. Já não é possível inscrever-se neste horário.',
-      });
+    if (isSignupClosed(training.date, training.time)) {
+      return res.status(400).json({ message: SIGNUP_CLOSED_MESSAGE });
     }
 
     const user = await db.User.findByPk(userId);
@@ -493,7 +502,7 @@ const bookTraining = async (req, res) => {
       });
 
       if (alreadyOnWaitlist) {
-        return res.status(400).json({ message: 'Treino cheio. Já estás na lista de espera.' });
+        return res.status(400).json({ message: 'Este treino está cheio e já estás na fila de espera.' });
       }
 
       await db.TrainingWaitlist.create({
@@ -504,15 +513,16 @@ const bookTraining = async (req, res) => {
 
       _internalCreateNotification({
         recipientUserId: userId,
-        message: `O treino "${training.name}" está cheio. Foste adicionado à lista de espera. Serás notificado se surgir uma vaga.`,
+        message: `O treino "${training.name}" está cheio. Ficaste na fila de espera. Serás avisado se abrir uma vaga.`,
         type: 'TRAINING_WAITLIST_ADDED_CLIENT',
         relatedResourceId: training.id,
         relatedResourceType: 'training',
         link: `/calendario`
       });
 
-      return res.status(202).json({ 
-        message: 'Treino cheio. Foste adicionado à lista de espera.'
+      return res.status(200).json({
+        message: WAITLIST_MESSAGE,
+        waitlisted: true,
       });
     }
 
@@ -746,10 +756,8 @@ const adminBookClientForTraining = async (req, res) => {
       return res.status(404).json({ message: 'Treino não encontrado.' });
     }
 
-    if (isSignupClosedWithinOneHour(training.date, training.time)) {
-      return res.status(400).json({
-        message: 'As inscrições fecham 1 hora antes do início do treino. Já não é possível inscrever neste horário.',
-      });
+    if (isSignupClosed(training.date, training.time)) {
+      return res.status(400).json({ message: SIGNUP_CLOSED_MESSAGE });
     }
 
     const userToBook = await db.User.findByPk(userId);
@@ -768,7 +776,39 @@ const adminBookClientForTraining = async (req, res) => {
 
     const participantsCount = training.participants ? training.participants.length : 0;
     if (participantsCount >= training.capacity) {
-      return res.status(400).json({ message: 'Este treino já atingiu a capacidade máxima.' });
+      const alreadyOnWaitlist = await db.TrainingWaitlist.findOne({
+        where: { trainingId: training.id, userId: userToBook.id, status: 'PENDING' },
+      });
+      if (alreadyOnWaitlist) {
+        return res.status(400).json({
+          message: `${userToBook.firstName} já está na fila de espera deste treino.`,
+        });
+      }
+
+      await db.TrainingWaitlist.create({
+        trainingId: training.id,
+        userId: userToBook.id,
+        status: 'PENDING',
+      });
+
+      _internalCreateNotification({
+        recipientUserId: userToBook.id,
+        message: `O treino "${training.name}" está cheio. Ficaste na fila de espera. Serás avisado se abrir uma vaga.`,
+        type: 'TRAINING_WAITLIST_ADDED_CLIENT',
+        relatedResourceId: training.id,
+        relatedResourceType: 'training',
+        link: `/calendario`,
+      });
+
+      const trainingJSON = training.toJSON();
+      return res.status(200).json({
+        message: `${userToBook.firstName} ficou na fila de espera. O treino está cheio.`,
+        waitlisted: true,
+        training: {
+          ...trainingJSON,
+          participantsCount: trainingJSON.participants ? trainingJSON.participants.length : 0,
+        },
+      });
     }
 
     await training.addParticipant(userToBook);
@@ -1264,6 +1304,141 @@ const subscribeToRecurringTrainingService = async (masterTrainingId, clientSubsc
   return data;
 };
 
+const adminBookClientRecurring = async (req, res) => {
+  const { userId, dayOfWeek, time, startDate, endDate } = req.body || {};
+
+  const parsedUserId = parseInt(userId, 10);
+  const parsedDay = parseInt(dayOfWeek, 10);
+  const timeHm = normalizeTimeHM(time);
+  const start = DateTime.fromISO(String(startDate || ''), { zone: APP_TIMEZONE });
+  const end = DateTime.fromISO(String(endDate || ''), { zone: APP_TIMEZONE });
+
+  if (!parsedUserId || Number.isNaN(parsedDay) || parsedDay < 0 || parsedDay > 6) {
+    return res.status(400).json({ message: 'Indica o cliente, o dia da semana e a hora.' });
+  }
+  if (!String(time || '').match(/(\d{1,2}):(\d{2})/)) {
+    return res.status(400).json({ message: 'Hora inválida. Usa o formato HH:MM.' });
+  }
+  if (!start.isValid || !end.isValid || end < start) {
+    return res.status(400).json({ message: 'Datas inválidas. A data de fim tem de ser igual ou posterior à de início.' });
+  }
+  if (end.diff(start, 'days').days > 800) {
+    return res.status(400).json({ message: 'O intervalo máximo é de cerca de 2 anos.' });
+  }
+
+  try {
+    const userToBook = await db.User.findByPk(parsedUserId);
+    if (!userToBook) {
+      return res.status(404).json({ message: 'Cliente não encontrado.' });
+    }
+    if (userToBook.isAdmin) {
+      return res.status(400).json({ message: 'Não é possível inscrever um administrador como participante.' });
+    }
+
+    const trainings = await db.Training.findAll({
+      where: {
+        date: { [Op.between]: [start.toISODate(), end.toISODate()] },
+      },
+      include: [{ model: db.User, as: 'participants', attributes: ['id'], through: { attributes: [] } }],
+      order: [['date', 'ASC'], ['time', 'ASC']],
+    });
+
+    const matches = trainings.filter((training) => {
+      const rawDate = training.date instanceof Date
+        ? training.date.toISOString().slice(0, 10)
+        : String(training.date).slice(0, 10);
+      const dt = DateTime.fromISO(rawDate, { zone: APP_TIMEZONE });
+      if (!dt.isValid) return false;
+      const jsWeekday = dt.weekday % 7;
+      return jsWeekday === parsedDay && normalizeTimeHM(training.time) === timeHm;
+    });
+
+    if (matches.length === 0) {
+      return res.status(404).json({
+        message: 'Não há treinos nesse dia da semana e hora, entre as datas indicadas. Confirma que a série já foi criada.',
+      });
+    }
+
+    const summary = { enrolled: 0, waitlisted: 0, alreadyEnrolled: 0, alreadyWaitlisted: 0, closed: 0 };
+
+    await db.sequelize.transaction(async (transaction) => {
+      for (const training of matches) {
+        if (isSignupClosed(training.date, training.time)) {
+          summary.closed += 1;
+          continue;
+        }
+
+        const alreadyIn = (training.participants || []).some((p) => p.id === userToBook.id);
+        if (alreadyIn) {
+          summary.alreadyEnrolled += 1;
+          continue;
+        }
+
+        const participantsCount = training.participants ? training.participants.length : 0;
+        if (participantsCount >= training.capacity) {
+          const existing = await db.TrainingWaitlist.findOne({
+            where: { trainingId: training.id, userId: userToBook.id },
+            transaction,
+          });
+          if (existing && existing.status === 'PENDING') {
+            summary.alreadyWaitlisted += 1;
+            continue;
+          }
+          if (existing) {
+            existing.status = 'PENDING';
+            existing.notifiedAt = null;
+            await existing.save({ transaction });
+          } else {
+            await db.TrainingWaitlist.create({
+              trainingId: training.id,
+              userId: userToBook.id,
+              status: 'PENDING',
+            }, { transaction });
+          }
+          summary.waitlisted += 1;
+          continue;
+        }
+
+        await db.TrainingWaitlist.destroy({
+          where: { trainingId: training.id, userId: userToBook.id },
+          transaction,
+        });
+        await training.addParticipant(userToBook, { transaction });
+        summary.enrolled += 1;
+      }
+    });
+
+    const dayNames = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+    const who = `${userToBook.firstName} ${userToBook.lastName}`.trim();
+    const message = [
+      `${who} ficou inscrito em ${summary.enrolled} treino(s) de ${dayNames[parsedDay]} às ${timeHm}.`,
+      summary.waitlisted ? `${summary.waitlisted} foram para a fila de espera (treino cheio).` : null,
+      summary.alreadyEnrolled ? `${summary.alreadyEnrolled} já tinham inscrição.` : null,
+      summary.alreadyWaitlisted ? `${summary.alreadyWaitlisted} já estavam na fila.` : null,
+      summary.closed ? `${summary.closed} ficaram de fora por estarem a menos de 3 horas ou já terem começado.` : null,
+    ].filter(Boolean).join(' ');
+
+    if (summary.enrolled > 0 || summary.waitlisted > 0) {
+      _internalCreateNotification({
+        recipientUserId: userToBook.id,
+        message: `Foste inscrito de forma recorrente (${dayNames[parsedDay]} às ${timeHm}): ${summary.enrolled} treino(s) confirmados${summary.waitlisted ? ` e ${summary.waitlisted} em fila de espera` : ''}.`,
+        type: 'TRAINING_BOOKED_BY_ADMIN_CLIENT',
+        relatedResourceType: 'training',
+        link: '/calendario',
+      });
+    }
+
+    return res.status(200).json({
+      message,
+      ...summary,
+      matched: matches.length,
+    });
+  } catch (error) {
+    console.error('Erro na inscrição recorrente:', error);
+    return res.status(500).json({ message: 'Erro ao inscrever o cliente nos treinos recorrentes.', error: error.message });
+  }
+};
+
 module.exports = {
   createTraining,
   getAllTrainings,
@@ -1278,6 +1453,7 @@ module.exports = {
   getTodayTrainingsCount,
   getTodayTrainingsEnrollmentsCount,
   adminBookClientForTraining,
+  adminBookClientRecurring,
   adminCancelClientBooking,
   adminGetTrainingWaitlist,
   adminPromoteFromWaitlist,

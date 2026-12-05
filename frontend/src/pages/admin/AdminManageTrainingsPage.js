@@ -9,6 +9,7 @@ import {
     adminUpdateTraining,
     adminDeleteTraining,
     adminBookClientForTrainingService,
+    adminBookClientRecurringService,
     adminCancelClientBookingService,
     adminGetTrainingWaitlistService,
     getTrainingById,
@@ -20,7 +21,7 @@ import { adminGetAllStaff } from '../../services/staffService';
 import { adminGetAllUsers } from '../../services/userService';
 import {
     FaDumbbell, FaPlus, FaEdit, FaTrashAlt, FaListAlt,
-    FaTimes, FaUsers, FaSearch, FaFilter, FaUserPlus, FaLevelUpAlt, FaRedoAlt
+    FaTimes, FaUsers, FaSearch, FaFilter, FaUserPlus, FaLevelUpAlt, FaRedoAlt, FaHourglassHalf, FaCalendarCheck
 } from 'react-icons/fa';
 import moment from 'moment';
 import BackArrow from '../../components/BackArrow';
@@ -113,6 +114,61 @@ const FilterToggleButton = styled.button`
     flex: 1;
     justify-content: center;
     padding: 12px;
+  }
+`;
+
+const RecurringCard = styled.section`
+  background: ${({ theme }) => theme.colors.cardBackground};
+  border: 1px solid ${({ theme }) => theme.colors.cardBorder};
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 18px;
+  display: grid;
+  gap: 12px;
+`;
+
+const RecurringTitle = styled.h2`
+  margin: 0;
+  font-size: 1.05rem;
+  color: ${({ theme }) => theme.colors.primary};
+  display: flex;
+  align-items: center;
+  gap: 8px;
+`;
+
+const RecurringHint = styled.p`
+  margin: 0;
+  color: ${({ theme }) => theme.colors.textMuted};
+  font-size: 0.88rem;
+  line-height: 1.45;
+`;
+
+const RecurringGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  @media (min-width: 900px) {
+    grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr));
+  }
+`;
+
+const RecurringField = styled.label`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: ${({ theme }) => theme.colors.textMuted};
+  min-width: 0;
+
+  input, select {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 8px;
+    border: 1px solid ${({ theme }) => theme.colors.inputBorder};
+    background: ${({ theme }) => theme.colors.inputBg};
+    color: ${({ theme }) => theme.colors.inputText};
+    padding: 8px 10px;
   }
 `;
 
@@ -290,12 +346,13 @@ const TrainingCardFooter = styled.div`
   justify-content: flex-end;
   flex-wrap: wrap;
 
-  @media (max-width: 480px) {
+  @media (max-width: 1100px) {
     padding: 10px 12px;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     & > button {
-      flex: 1 1 calc(50% - 4px);
       justify-content: center;
+      min-height: 44px;
     }
   }
 `;
@@ -679,6 +736,15 @@ const AdminManageTrainingsPage = () => {
   const [filters, setFilters] = useState(defaultDayFilters);
   const [activeFilters, setActiveFilters] = useState(defaultDayFilters);
   const [showFilters, setShowFilters] = useState(false);
+  const [showRecurringEnroll, setShowRecurringEnroll] = useState(false);
+  const [recurringForm, setRecurringForm] = useState({
+    userId: '',
+    dayOfWeek: '6',
+    time: '10:30',
+    startDate: todayIso,
+    endDate: '2027-12-31',
+  });
+  const [recurringLoading, setRecurringLoading] = useState(false);
 
   const [showSignupsModal, setShowSignupsModal] = useState(false);
   const [selectedTrainingForSignups, setSelectedTrainingForSignups] = useState(null);
@@ -759,6 +825,32 @@ const AdminManageTrainingsPage = () => {
     setPageError('');
     setActiveFilters(filters);
     setShowFilters(false);
+  };
+
+  const handleRecurringSubmit = async (e) => {
+    e.preventDefault();
+    if (!recurringForm.userId) {
+      setPageError('Escolhe o cliente a inscrever.');
+      return;
+    }
+    setRecurringLoading(true);
+    setPageError('');
+    setSuccessMessage('');
+    try {
+      const result = await adminBookClientRecurringService({
+        userId: parseInt(recurringForm.userId, 10),
+        dayOfWeek: parseInt(recurringForm.dayOfWeek, 10),
+        time: recurringForm.time,
+        startDate: recurringForm.startDate,
+        endDate: recurringForm.endDate,
+      }, authState.token);
+      setSuccessMessage(result.message || 'Inscrição recorrente concluída.');
+      fetchPageData(activeFilters);
+    } catch (err) {
+      setPageError(err.message || 'Falha na inscrição recorrente.');
+    } finally {
+      setRecurringLoading(false);
+    }
   };
 
   const handleClearFilters = () => {
@@ -1045,15 +1137,22 @@ const AdminManageTrainingsPage = () => {
       const result = await adminBookClientForTrainingService(selectedTrainingForSignups.id, userToBook, authState.token);
       setSuccessMessage(result.message || "Cliente inscrito com sucesso!");
 
-      const updatedParticipants = result.training.participants || [];
-      const newParticipantsCount = updatedParticipants.length;
+      if (result.training) {
+        const updatedParticipants = result.training.participants || selectedTrainingForSignups.participants || [];
+        const newParticipantsCount = result.training.participantsCount ?? updatedParticipants.length;
 
-      setSelectedTrainingForSignups(prev => ({...prev, participants: updatedParticipants, participantsCount: newParticipantsCount }));
-      setTrainings(prevTrainings => prevTrainings.map(t =>
-        t.id === selectedTrainingForSignups.id
-        ? {...t, participants: updatedParticipants, participantsCount: newParticipantsCount}
-        : t
-      ));
+        setSelectedTrainingForSignups(prev => ({...prev, participants: updatedParticipants, participantsCount: newParticipantsCount }));
+        setTrainings(prevTrainings => prevTrainings.map(t =>
+          t.id === selectedTrainingForSignups.id
+          ? {...t, participants: updatedParticipants, participantsCount: newParticipantsCount}
+          : t
+        ));
+      }
+
+      if (result.waitlisted) {
+        const waitlistData = await adminGetTrainingWaitlistService(selectedTrainingForSignups.id, authState.token);
+        setSelectedTrainingWaitlist(waitlistData || []);
+      }
 
       setUserToBook('');
     } catch (err) {
@@ -1185,6 +1284,9 @@ const AdminManageTrainingsPage = () => {
           <Title>Treinos</Title>
         </div>
         <HeaderActions>
+          <FilterToggleButton type="button" onClick={() => setShowRecurringEnroll(v => !v)}>
+            <FaRedoAlt /> {showRecurringEnroll ? 'Fechar recorrente' : 'Inscrição recorrente'}
+          </FilterToggleButton>
           <FilterToggleButton type="button" onClick={() => setShowFilters(v => !v)}>
             <FaFilter /> {showFilters ? 'Fechar Filtros' : 'Filtros'}
           </FilterToggleButton>
@@ -1220,6 +1322,76 @@ const AdminManageTrainingsPage = () => {
             <FilterButton onClick={handleClearFilters}><FaTimes /> Limpar</FilterButton>
           </FilterActions>
         </FiltersContainer>
+      )}
+
+      {showRecurringEnroll && (
+        <RecurringCard>
+          <RecurringTitle><FaCalendarCheck /> Inscrever em todos os treinos de um horário</RecurringTitle>
+          <RecurringHint>
+            Exemplo: sábado às 10:30, de hoje até 31/12/2027. O cliente entra em cada treino já criado nesse dia e hora.
+            Se algum estiver cheio, fica na fila de espera. Treinos a menos de 3 horas não são alterados.
+          </RecurringHint>
+          <form onSubmit={handleRecurringSubmit}>
+            <RecurringGrid>
+              <RecurringField style={{ gridColumn: '1 / -1' }}>
+                Cliente
+                <ClientTypeaheadSelect
+                  id="recurringClient"
+                  users={allUsers}
+                  value={recurringForm.userId}
+                  onChange={(e) => setRecurringForm(prev => ({ ...prev, userId: e.target.value }))}
+                  placeholder="Escreve 3+ letras para encontrar o cliente"
+                  required
+                />
+              </RecurringField>
+              <RecurringField>
+                Dia
+                <select
+                  value={recurringForm.dayOfWeek}
+                  onChange={(e) => setRecurringForm(prev => ({ ...prev, dayOfWeek: e.target.value }))}
+                >
+                  <option value="1">Segunda</option>
+                  <option value="2">Terça</option>
+                  <option value="3">Quarta</option>
+                  <option value="4">Quinta</option>
+                  <option value="5">Sexta</option>
+                  <option value="6">Sábado</option>
+                  <option value="0">Domingo</option>
+                </select>
+              </RecurringField>
+              <RecurringField>
+                Hora
+                <input
+                  type="time"
+                  value={recurringForm.time}
+                  onChange={(e) => setRecurringForm(prev => ({ ...prev, time: e.target.value }))}
+                  required
+                />
+              </RecurringField>
+              <RecurringField>
+                De
+                <input
+                  type="date"
+                  value={recurringForm.startDate}
+                  onChange={(e) => setRecurringForm(prev => ({ ...prev, startDate: e.target.value }))}
+                  required
+                />
+              </RecurringField>
+              <RecurringField>
+                Até
+                <input
+                  type="date"
+                  value={recurringForm.endDate}
+                  onChange={(e) => setRecurringForm(prev => ({ ...prev, endDate: e.target.value }))}
+                  required
+                />
+              </RecurringField>
+            </RecurringGrid>
+            <CreateButton type="submit" disabled={recurringLoading} style={{ marginTop: 12 }}>
+              <FaUserPlus /> {recurringLoading ? 'A inscrever...' : 'Inscrever em todos'}
+            </CreateButton>
+          </form>
+        </RecurringCard>
       )}
 
       {pageError && <ErrorText>{pageError}</ErrorText>}
@@ -1403,11 +1575,15 @@ const AdminManageTrainingsPage = () => {
                   style={{ flexGrow: 1, minWidth: 200 }}
                   aria-label="Cliente a inscrever no treino"
                 />
-                <AddSignupButton type="submit" primary disabled={bookingLoading || !userToBook || (selectedTrainingForSignups.participants?.length || 0) >= selectedTrainingForSignups.capacity}>
-                  {bookingLoading ? 'A inscrever...' : <><FaUserPlus /> Inscrever</>}
+                <AddSignupButton type="submit" primary disabled={bookingLoading || !userToBook}>
+                  {bookingLoading
+                    ? 'A inscrever...'
+                    : (selectedTrainingForSignups.participants?.length || 0) >= selectedTrainingForSignups.capacity
+                      ? <><FaHourglassHalf /> Fila de espera</>
+                      : <><FaUserPlus /> Inscrever</>}
                 </AddSignupButton>
               </AddSignupForm>
-              {(selectedTrainingForSignups.participants?.length || 0) >= selectedTrainingForSignups.capacity && <p style={{fontSize: '0.8rem', color: theme.colors.warning, marginTop: '5px'}}>Este treino atingiu a capacidade máxima.</p>}
+              {(selectedTrainingForSignups.participants?.length || 0) >= selectedTrainingForSignups.capacity && <p style={{fontSize: '0.8rem', color: theme.colors.warning, marginTop: '5px'}}>Treino cheio. A inscrição entra na fila de espera.</p>}
               {availableUsersToBook.length === 0 && !((selectedTrainingForSignups.participants?.length || 0) >= selectedTrainingForSignups.capacity) && <p style={{fontSize: '0.8rem', color: theme.colors.textMuted, marginTop: '5px'}}>Todos os clientes já estão inscritos, na lista de espera, ou não há clientes disponíveis.</p>}
             </AddSignupFormContainer>
 

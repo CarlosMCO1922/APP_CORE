@@ -235,6 +235,7 @@ const getPublicTrainings = async (req, res) => {
         capacity: t.capacity,
         participantsCount,
         hasVacancies: participantsCount < t.capacity && !signupsClosed,
+        signupsClosed,
         instructor: instructor ? { id: instructor.id, firstName: instructor.firstName, lastName: instructor.lastName } : null,
       };
     });
@@ -314,7 +315,7 @@ const postGuestTrainingSignup = async (req, res) => {
 
     if (isSignupClosedWithinOneHour(training.date, training.time)) {
       return res.status(400).json({
-        message: 'As inscrições fecham 1 hora antes do início do treino. Já não é possível inscrever-se neste horário.',
+        message: 'As inscrições fecham 3 horas antes do início do treino. Já não é possível inscrever-se neste horário.',
       });
     }
 

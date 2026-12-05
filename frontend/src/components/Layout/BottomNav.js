@@ -31,8 +31,8 @@ const Nav = styled.nav`
   z-index: 1000;
   box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
   
-  /* Só mostrar em mobile */
-  @media (min-width: 769px) {
+  /* Telemóvel e tablet. No desktop fica a barra de topo. */
+  @media (min-width: 1101px) {
     display: none;
   }
 `;
@@ -280,6 +280,10 @@ function BottomNav() {
     },
   ];
 
+  const normalizeFirstNameKey = (name) =>
+    String(name || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const isGoncalo = normalizeFirstNameKey(authState.user?.firstName) === 'goncalo';
+
   // Se for admin, substituir Notificações por Gestão (popup)
   if (role === 'admin') {
     // Remover Notificações e Definições
@@ -292,6 +296,13 @@ function BottomNav() {
       icon: FaUserCircle,
       label: 'Gestão',
       isLink: false
+    });
+  } else if (isGoncalo) {
+    staffNavItems = staffNavItems.filter(item => item.path !== '/definicoes');
+    staffNavItems.push({
+      path: '/admin/manage-trainings',
+      icon: FaDumbbell,
+      label: 'Treinos',
     });
   }
 

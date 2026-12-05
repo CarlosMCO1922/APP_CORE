@@ -90,23 +90,23 @@ module.exports = (sequelize) => {
     timestamps: true,
     indexes: [
       {
-        fields: ['userId'],
+        fields: ['user_id'],
         name: 'idx_sessions_user_id',
       },
       {
-        fields: ['completedAt'],
+        fields: ['completed_at'],
         name: 'idx_sessions_completed_at',
       },
       {
-        fields: ['workoutPlanId'],
+        fields: ['workout_plan_id'],
         name: 'idx_sessions_workout_plan',
       },
       {
-        fields: ['userId', 'workoutPlanId'],
+        fields: ['user_id', 'workout_plan_id'],
         name: 'idx_sessions_user_workout_plan',
       },
       {
-        fields: ['userId', 'completedAt'],
+        fields: ['user_id', 'completed_at'],
         name: 'idx_sessions_user_date',
       },
     ],

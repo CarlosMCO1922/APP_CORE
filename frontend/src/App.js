@@ -1,6 +1,6 @@
 // src/App.js
 import React, { useEffect, Suspense, useState } from 'react';
-import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import { useWorkout } from './context/WorkoutContext';
 import styled from 'styled-components';
@@ -88,7 +88,7 @@ const MinimizedBar = styled.div`
   touch-action: manipulation;
   
   /* Em desktop, não há BottomNav, então fica no fundo */
-  @media (min-width: 769px) {
+  @media (min-width: 1101px) {
     bottom: 0;
     border-top: none;
     border-bottom: 3px solid ${({ theme }) => theme.colors.primary};
@@ -303,6 +303,7 @@ const ProtectedRoute = ({ allowedRoles }) => {
 
 function App() {
   const { authState } = useAuth();
+  const location = useLocation();
   const { activeWorkout, isMinimized, setIsMinimized, cancelWorkout, syncStatus } = useWorkout();
   const [showCancelWorkoutModal, setShowCancelWorkoutModal] = useState(false);
   const [showRecoveryModal, setShowRecoveryModal] = useState(false);
@@ -379,7 +380,8 @@ function App() {
       <OfflineIndicator />
       {authState.isAuthenticated && <Navbar />}
       {authState.isAuthenticated && <BottomNav />}
-      <div className="main-content-area"> 
+      <div className="main-content-area">
+        <div key={location.pathname} className="page-transition">
         <Suspense fallback={<Fallback>A carregar…</Fallback>}>
           <Routes>
           <Route path="/login" element={ !authState.isAuthenticated ? <LoginPage /> : (authState.role === 'user' ? <Navigate to="/dashboard" replace /> : <Navigate to="/admin/dashboard" replace />)}/>
@@ -447,6 +449,7 @@ function App() {
           />
           </Routes>
         </Suspense>
+        </div>
       </div>
       {activeWorkout && !isMinimized && (
         <Suspense fallback={null}>

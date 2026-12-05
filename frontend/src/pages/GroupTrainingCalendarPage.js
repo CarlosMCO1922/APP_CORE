@@ -5,8 +5,9 @@ import styled from 'styled-components';
 import Calendar from 'react-calendar';
 import { useAuth } from '../context/AuthContext';
 import { getAllTrainings, bookTraining } from '../services/trainingService';
-import { FaRegCalendarCheck, FaUsers, FaClock, FaUserTie } from 'react-icons/fa';
+import { FaRegCalendarCheck, FaUsers, FaClock, FaUserTie, FaUserPlus, FaHourglassHalf, FaLock } from 'react-icons/fa';
 import BackArrow from '../components/BackArrow';
+import { spotsLeft, isSignupClosed, BOOK_CONFIRM_MESSAGE, WAITLIST_CONFIRM_MESSAGE } from '../utils/trainingSignup';
 import moment from 'moment';
 import 'moment/locale/pt';
 import ConfirmationModal from '../components/Common/ConfirmationModal';
@@ -24,7 +25,7 @@ const Title = styled.h1`
 `;
 const BookingLayout = styled.div`
   display: grid; grid-template-columns: 1fr; gap: 40px;
-  @media (min-width: 800px) { grid-template-columns: auto 1fr; }
+  @media (min-width: 1100px) { grid-template-columns: auto 1fr; }
 `;
 const LeftColumn = styled.div`
   display: flex; flex-direction: column; gap: 20px;
@@ -95,15 +96,19 @@ const TrainingCard = styled.div`
 `;
 
 const BookButton = styled.button`
-  background-color: ${({ theme }) => theme.colors.primary};
+  background-color: ${({ theme, $waitlist }) => ($waitlist ? theme.colors.warning : theme.colors.primary)};
   color: ${({ theme }) => theme.colors.textDark};
   padding: 10px 18px;
   border-radius: 6px;
   border: none;
   cursor: pointer;
   font-weight: 600;
-  transition: background-color 0.2s;
-  &:hover:not(:disabled) { background-color: ${({ theme }) => theme.colors.primaryHover}; }
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.15s ease, filter 0.15s ease;
+  &:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
   &:disabled { background-color: ${({ theme }) => theme.colors.disabledBg}; color: ${({ theme }) => theme.colors.disabledText}; cursor: not-allowed; }
 `;
 
@@ -113,6 +118,7 @@ const GroupTrainingCalendarPage = () => {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [loading, setLoading] = useState(true);
   const [bookingLoading, setBookingLoading] = useState(null); // Para o ID do treino
+  const [bookConfirmWaitlist, setBookConfirmWaitlist] = useState(false);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [showBookConfirmModal, setShowBookConfirmModal] = useState(false);
@@ -135,8 +141,9 @@ const GroupTrainingCalendarPage = () => {
     fetchTrainings();
   }, [fetchTrainings]);
 
-  const handleBookTraining = (trainingId) => {
-    setTrainingToBook(trainingId);
+  const handleBookTraining = (training) => {
+    setTrainingToBook(training.id);
+    setBookConfirmWaitlist(spotsLeft(training) <= 0);
     setShowBookConfirmModal(true);
   };
 
@@ -207,20 +214,29 @@ const GroupTrainingCalendarPage = () => {
             trainingsForSelectedDay.length > 0 ? (
               <TrainingList>
                 {trainingsForSelectedDay.map(training => {
-                  const spotsAvailable = training.capacity - (training.participants?.length || 0);
+                  const spotsAvailable = spotsLeft(training);
+                  const closed = isSignupClosed(training);
+                  const full = spotsAvailable <= 0;
                   return (
                     <TrainingCard key={training.id}>
                       <div className="info">
                         <h4>{training.name}</h4>
                         <p><FaClock /> {training.time.substring(0,5)}</p>
                         <p><FaUserTie /> {training.instructor?.firstName} {training.instructor?.lastName}</p>
-                        <p><FaUsers /> {spotsAvailable} de {training.capacity} vagas</p>
+                        <p><FaUsers /> {Math.max(spotsAvailable, 0)} de {training.capacity} vagas{full && !closed ? ' · fila de espera' : ''}</p>
                       </div>
                       <BookButton
-                        onClick={() => handleBookTraining(training.id)}
-                        disabled={spotsAvailable <= 0 || bookingLoading === training.id}
+                        $waitlist={full && !closed}
+                        onClick={() => handleBookTraining(training)}
+                        disabled={closed || bookingLoading === training.id}
                       >
-                        {bookingLoading === training.id ? 'A inscrever...' : (spotsAvailable > 0 ? 'Inscrever' : 'Esgotado')}
+                        {bookingLoading === training.id
+                          ? 'A inscrever...'
+                          : closed
+                            ? <><FaLock /> Encerrado</>
+                            : full
+                              ? <><FaHourglassHalf /> Fila de espera</>
+                              : <><FaUserPlus /> Inscrever</>}
                       </BookButton>
                     </TrainingCard>
                   )
@@ -242,8 +258,8 @@ const GroupTrainingCalendarPage = () => {
           }
         }}
         onConfirm={handleBookTrainingConfirm}
-        title="Inscrever no Treino"
-        message="Confirmas a tua inscrição neste treino de grupo?"
+        title={bookConfirmWaitlist ? 'Fila de espera' : 'Inscrever no Treino'}
+        message={bookConfirmWaitlist ? WAITLIST_CONFIRM_MESSAGE : BOOK_CONFIRM_MESSAGE}
         confirmText="Confirmar"
         cancelText="Cancelar"
         danger={false}

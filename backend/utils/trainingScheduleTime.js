@@ -36,11 +36,18 @@ function trainingStartMillis(dateVal, timeVal) {
   return dt ? dt.toMillis() : NaN;
 }
 
-/** Inscrições fecham 1h antes do início (regra de negócio). */
-function isSignupClosedWithinOneHour(dateVal, timeVal) {
+/** Inscrições fecham 3h antes do início (regra de negócio). Antes disso, treino cheio vai para fila de espera. */
+const SIGNUP_CLOSE_BEFORE_MS = 3 * 60 * 60 * 1000;
+
+function isSignupClosed(dateVal, timeVal) {
   const ms = trainingStartMillis(dateVal, timeVal);
   if (Number.isNaN(ms)) return false;
-  return ms - Date.now() < 60 * 60 * 1000;
+  return ms - Date.now() < SIGNUP_CLOSE_BEFORE_MS;
+}
+
+/** @deprecated usar isSignupClosed — mantido para não partir imports existentes. */
+function isSignupClosedWithinOneHour(dateVal, timeVal) {
+  return isSignupClosed(dateVal, timeVal);
 }
 
 function hasTrainingStartedOrPassed(dateVal, timeVal) {
@@ -58,7 +65,10 @@ module.exports = {
   APP_TIMEZONE,
   trainingStartInAppZone,
   trainingStartMillis,
+  normalizeTimeHM,
+  isSignupClosed,
   isSignupClosedWithinOneHour,
   hasTrainingStartedOrPassed,
   todayDateStringInAppTimezone,
+  SIGNUP_CLOSE_BEFORE_MS,
 };

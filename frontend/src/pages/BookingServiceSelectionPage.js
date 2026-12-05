@@ -15,10 +15,15 @@ import {
     FaRegCalendarCheck, 
     FaUsers, 
     FaClock, 
-    FaUserTie 
+    FaUserTie,
+    FaUserPlus,
+    FaHourglassHalf,
+    FaLock,
+    FaArrowRight
 } from 'react-icons/fa';
 import BackArrow from '../components/BackArrow';
 import ConfirmationModal from '../components/Common/ConfirmationModal';
+import { spotsLeft, isSignupClosed, BOOK_CONFIRM_MESSAGE, WAITLIST_CONFIRM_MESSAGE } from '../utils/trainingSignup';
 
 const serviceData = [
   {
@@ -62,8 +67,6 @@ const Title = styled.h1`
 const ViewContainer = styled.div`
   position: relative;
   width: 100%;
-  min-height: 500px; // Altura mínima para evitar saltos de layout
-  overflow: hidden; // Esconde as vistas que deslizam para fora
 `;
 
 const AnimatedView = styled.div`
@@ -120,18 +123,33 @@ const ServiceList = styled.div`
 `;
 
 const ServiceItem = styled.div`
-  padding: 15px; 
+  padding: 14px; 
   display: flex; 
   align-items: center; 
+  gap: 12px;
   justify-content: space-between;
-  border-bottom: 1px solid ${({ theme }) => theme.colors.cardBorderAlpha}; 
+  border-bottom: 1px solid ${({ theme }) => theme.colors.cardBorder}; 
   cursor: pointer;
+  min-height: 72px;
+  background: ${({ theme, $selected }) => ($selected ? `${theme.colors.primary}18` : 'transparent')};
   &:last-child { 
     border-bottom: none; 
   }
-  &:hover { 
+  &:active { 
     background-color: ${({ theme }) => theme.colors.cardBackground}; 
   }
+  .service-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: ${({ theme }) => theme.colors.primary}22;
+    color: ${({ theme }) => theme.colors.primary};
+  }
+  .service-text { flex: 1; min-width: 0; }
   .service-text h4 { 
     margin: 0 0 4px 0; 
     font-size: 1rem; 
@@ -149,11 +167,21 @@ const RadioInput = styled.input`
 
 const ContinueButton = styled.button`
   background-color: ${({ theme }) => theme.colors.primary}; color: ${({ theme }) => theme.colors.textDark};
-  padding: 14px 25px; border-radius: 8px; width: 100%; font-size: 1.1rem;
-  font-weight: bold; border: none; cursor: pointer; margin-top: 30px;
-  transition: background-color 0.2s;
+  padding: 14px 25px; border-radius: 12px; width: 100%; font-size: 1.05rem;
+  font-weight: 700; border: none; cursor: pointer; margin-top: 22px;
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.15s ease, filter 0.15s ease;
   &:disabled { background-color: ${({ theme }) => theme.colors.disabledBg}; cursor: not-allowed; color: ${({ theme }) => theme.colors.disabledText}; }
-  &:not(:disabled):hover { background-color: ${({ theme }) => theme.colors.primaryHover}; }
+  &:not(:disabled):active { transform: scale(0.985); }
+
+  @media (max-width: 1100px) {
+    position: sticky;
+    bottom: 12px;
+  }
 `;
 
 const CalendarWrapper = styled.div`
@@ -423,16 +451,20 @@ const TrainingDetails = styled.div`
 `;
 
 const BookButton = styled.button`
-  background-color: ${({ theme }) => theme.colors.primary};
+  background-color: ${({ theme, $waitlist }) => ($waitlist ? theme.colors.warning : theme.colors.primary)};
   color: ${({ theme }) => theme.colors.textDark};
   padding: 10px 18px;
   border-radius: 6px;
   border: none;
   cursor: pointer;
   font-weight: 600;
-  transition: background-color 0.2s;
-  &:hover:not(:disabled) { background-color: #e6c358ff; }
-  &:disabled { background-color: #e6c358b9; color: #999; cursor: not-allowed; }
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.2s, transform 0.15s ease;
+  &:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
+  &:disabled { background-color: ${({ theme }) => theme.colors.disabledBg}; color: ${({ theme }) => theme.colors.disabledText}; cursor: not-allowed; transform: none; }
 `;
 
 const LoadingText = styled.p`text-align: center; font-size: 1rem; color: ${({ theme }) => theme.colors.primary};`;
@@ -461,6 +493,7 @@ const BookingServiceSelectionPage = () => {
   const [expandedTrainingId, setExpandedTrainingId] = useState(null);
   const [showBookConfirmModal, setShowBookConfirmModal] = useState(false);
   const [trainingToBook, setTrainingToBook] = useState(null);
+  const [bookConfirmWaitlist, setBookConfirmWaitlist] = useState(false);
 
 
   // --- FUNÇÕES ---
@@ -525,9 +558,9 @@ const BookingServiceSelectionPage = () => {
     setExpandedTrainingId(prevId => (prevId === trainingId ? null : trainingId));
   };
   
-  // Função para inscrever no treino (copiada e adaptada)
-  const handleBookTraining = (trainingId) => {
-    setTrainingToBook(trainingId);
+  const handleBookTraining = (training) => {
+    setTrainingToBook(training.id);
+    setBookConfirmWaitlist(spotsLeft(training) <= 0);
     setShowBookConfirmModal(true);
   };
 
@@ -602,25 +635,30 @@ const BookingServiceSelectionPage = () => {
                   {category.category} <FaChevronDown />
                 </CategoryHeader>
                 <ServiceList isOpen={openCategory === category.category}>
-                  {category.services.map(service => (
-                    <ServiceItem key={service.id} onClick={() => handleSelectService(service)}>
+                  {category.services.map(service => {
+                    const ServiceIcon = service.type === 'appointment' ? FaUserMd : service.type === 'training_group' ? FaUsers : FaDumbbell;
+                    const selected = selectedService?.id === service.id;
+                    return (
+                    <ServiceItem key={service.id} $selected={selected} onClick={() => handleSelectService(service)}>
+                      <span className="service-icon"><ServiceIcon /></span>
                       <div className='service-text'>
                         <h4>{service.name}</h4>
                         <p>{service.details}</p>
                       </div>
                       <RadioInput
                         type="radio" name="serviceSelection" value={service.id}
-                        checked={selectedService?.id === service.id}
+                        checked={selected}
                         onChange={() => handleSelectService(service)}
                       />
                     </ServiceItem>
-                  ))}
+                    );
+                  })}
                 </ServiceList>
               </div>
             ))}
           </AccordionContainer>
           <ContinueButton onClick={handleContinue} disabled={!selectedService}>
-            Continuar
+            Continuar <FaArrowRight />
           </ContinueButton>
         </AnimatedView>
 
@@ -667,7 +705,9 @@ const BookingServiceSelectionPage = () => {
             trainingsForSelectedDay.length > 0 ? (
               <TrainingAccordion>
                 {trainingsForSelectedDay.map(training => {
-                  const spotsAvailable = training.capacity - (training.participants?.length || 0);
+                  const spotsAvailable = spotsLeft(training);
+                  const closed = isSignupClosed(training);
+                  const full = spotsAvailable <= 0;
                   const isExpanded = expandedTrainingId === training.id;
                   return (
                     <div key={training.id}>
@@ -678,13 +718,20 @@ const BookingServiceSelectionPage = () => {
                       <TrainingDetails isOpen={isExpanded}>
                         <div className="info">
                           <p><FaUserTie /> {training.instructor?.firstName} {training.instructor?.lastName}</p>
-                          <p><FaUsers /> {spotsAvailable} de {training.capacity} vagas</p>
+                          <p><FaUsers /> {Math.max(spotsAvailable, 0)} de {training.capacity} vagas{full && !closed ? ' · fila de espera' : ''}</p>
                         </div>
                         <BookButton
-                          onClick={() => handleBookTraining(training.id)}
-                          disabled={spotsAvailable <= 0 || bookingLoading === training.id}
+                          $waitlist={full && !closed}
+                          onClick={() => handleBookTraining(training)}
+                          disabled={closed || bookingLoading === training.id}
                         >
-                          {bookingLoading === training.id ? 'A inscrever...' : (spotsAvailable > 0 ? 'Inscrever' : 'Esgotado')}
+                          {bookingLoading === training.id
+                            ? 'A inscrever...'
+                            : closed
+                              ? <><FaLock /> Encerrado</>
+                              : full
+                                ? <><FaHourglassHalf /> Fila de espera</>
+                                : <><FaUserPlus /> Inscrever</>}
                         </BookButton>
                       </TrainingDetails>
                     </div>
@@ -705,8 +752,8 @@ const BookingServiceSelectionPage = () => {
           }
         }}
         onConfirm={handleBookTrainingConfirm}
-        title="Inscrever no Treino"
-        message="Confirmas a tua inscrição neste treino de grupo?"
+        title={bookConfirmWaitlist ? 'Fila de espera' : 'Inscrever no Treino'}
+        message={bookConfirmWaitlist ? WAITLIST_CONFIRM_MESSAGE : BOOK_CONFIRM_MESSAGE}
         confirmText="Confirmar"
         cancelText="Cancelar"
         danger={false}

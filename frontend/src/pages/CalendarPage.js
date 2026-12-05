@@ -34,10 +34,11 @@ import { adminGetAllUsers } from '../services/userService';
 import {
     FaTimes, FaUsers, FaUserMd, FaExternalLinkAlt,
     FaCalendarPlus, FaInfoCircle, FaCalendarDay, FaClock, FaUserCircle, FaStickyNote,
-    FaDumbbell, FaRedo, FaTrashAlt
+    FaDumbbell, FaRedo, FaTrashAlt, FaUserPlus, FaHourglassHalf, FaLock
 } from 'react-icons/fa';
 import BackArrow from '../components/BackArrow';
 import ConfirmationModal from '../components/Common/ConfirmationModal';
+import { spotsLeft, isSignupClosed, BOOK_CONFIRM_MESSAGE, WAITLIST_CONFIRM_MESSAGE } from '../utils/trainingSignup';
 import ClientTypeaheadSelect from '../components/Common/ClientTypeaheadSelect';
 
 const initialRequestFormState = { staffId: '', date: '', time: '', notes: '' };
@@ -57,21 +58,30 @@ const PageContainer = styled.div`
   flex-direction: column;
   overflow: hidden;
   
-  @media (max-width: 768px) {
-    padding: 8px 5px;
+  @media (max-width: 1100px) {
+    height: calc(100dvh - 132px);
+    padding: 8px 10px 4px;
   }
 `;
 
 const HeaderSection = styled.div`
   margin-bottom: 18px;
+
+  @media (max-width: 1100px) {
+    margin-bottom: 8px;
+  }
 `;
 
 const Title = styled.h1`
-  font-size: clamp(2.2rem, 5vw, 3rem);
+  font-size: clamp(1.35rem, 4vw, 2.2rem);
   color: ${({ theme }) => theme.colors.primary};
   margin-bottom: 10px;
   font-weight: 700;
   letter-spacing: -0.5px;
+
+  @media (max-width: 1100px) {
+    font-size: 1.15rem;
+  }
 `;
 
 const HeaderRow = styled.div`
@@ -134,6 +144,11 @@ const ModalOverlay = styled.div`
   background-color: ${({ theme }) => theme.colors.overlayBg}; display: flex;
   justify-content: center; align-items: center;
   z-index: 1050; padding: 20px;
+
+  @media (max-width: 1100px) {
+    align-items: flex-end;
+    padding: 0;
+  }
 `;
 const ModalContent = styled.div`
   background-color: ${({ theme }) => theme.colors.cardBackground};
@@ -143,6 +158,19 @@ const ModalContent = styled.div`
   position: relative; color: ${({ theme }) => theme.colors.textMain};
   max-height: 90vh; overflow-y: auto;
   border-top: 3px solid ${({ theme }) => theme.colors.primary};
+  animation: sheetIn 0.22s ease;
+
+  @keyframes sheetIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (max-width: 1100px) {
+    max-width: 100%;
+    max-height: 88vh;
+    border-radius: 18px 18px 0 0;
+    padding: 28px 16px calc(20px + env(safe-area-inset-bottom));
+  }
 `;
 const ModalTitle = styled.h2`
   color: ${({ theme }) => theme.colors.primary};
@@ -170,7 +198,7 @@ const ModalActions = styled.div`
   display: flex; flex-direction: column; gap: 10px;
   margin-top: 25px; padding-top: 20px;
   border-top: 1px solid ${({ theme }) => theme.colors.cardBorder};
-  @media (min-width: 480px) { flex-direction: row; justify-content: flex-end; }
+  @media (min-width: 1101px) { flex-direction: row; justify-content: flex-end; }
 `;
 const EventModalButton = styled.button`
   background-color: ${props => props.danger ? props.theme.colors.error : (props.primary ? props.theme.colors.primary : props.theme.colors.buttonSecondaryBg)};
@@ -179,7 +207,12 @@ const EventModalButton = styled.button`
   border: none; cursor: pointer; font-weight: 600; font-size: 0.9rem;
   transition: background-color 0.2s ease, transform 0.15s ease;
   width: 100%;
-  @media (min-width: 480px) { width: auto; }
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  @media (min-width: 1101px) { width: auto; }
   &:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
   &:disabled { background-color: ${({ theme }) => theme.colors.disabledBg}; color: ${({ theme }) => theme.colors.disabledText}; cursor: not-allowed; }
 `;
@@ -454,8 +487,8 @@ const CalendarPage = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [currentView, setCurrentView] = useState(() => {
     const isMobile = typeof window !== 'undefined' && window.matchMedia
-      ? window.matchMedia('(max-width: 768px)').matches
-      : (typeof window !== 'undefined' ? window.innerWidth <= 768 : false);
+      ? window.matchMedia('(max-width: 1100px)').matches
+      : (typeof window !== 'undefined' ? window.innerWidth <= 1100 : false);
 
     if (viewParam === 'agenda') return Views.AGENDA;
     return isMobile ? Views.AGENDA : Views.WEEK;
@@ -631,8 +664,14 @@ addToast('Falha ao enviar pedido de consulta.', { type: 'error', category: 'cale
 
   const handleBookSelectedTraining = async () => {
     if (!selectedEvent || selectedEvent.type !== 'training') return;
+
+    const full = spotsLeft(selectedEvent) <= 0;
+    if (full || !selectedEvent.resource?.trainingSeriesId) {
+      setShowBookTrainingConfirmModal(true);
+      return;
+    }
     
-    // Se o treino faz parte de uma série, perguntar se quer inscrever-se em mais treinos futuros
+    // Se o treino faz parte de uma série e ainda tem vaga, perguntar se quer inscrever-se em mais treinos futuros
     if (selectedEvent.resource?.trainingSeriesId) {
       setSelectedSeriesDetailsForSubscription({
         id: selectedEvent.resource.trainingSeriesId,
@@ -659,9 +698,10 @@ addToast('Falha ao enviar pedido de consulta.', { type: 'error', category: 'cale
     setPageSuccessMessage('');
     setShowBookTrainingConfirmModal(false);
     try {
-      await bookTrainingService(selectedEvent.id, authState.token);
-      setPageSuccessMessage('Inscrição no treino realizada com sucesso!');
-      addToast('Inscrição no treino realizada com sucesso!', { type: 'success', category: 'calendar' });
+      const result = await bookTrainingService(selectedEvent.id, authState.token);
+      const okMessage = result?.message || (result?.waitlisted ? WAITLIST_CONFIRM_MESSAGE : 'Inscrição no treino realizada com sucesso!');
+      setPageSuccessMessage(okMessage);
+      addToast(okMessage, { type: 'success', category: 'calendar' });
       await fetchPageData(); 
       handleCloseEventModal();
     } catch (err) {
@@ -1047,9 +1087,10 @@ addToast('Falha ao criar consulta.', { type: 'error', category: 'calendar' });
     setPageError('');
     setPageSuccessMessage('');
     try {
-      await bookTrainingService(selectedEvent.id, authState.token);
-      setPageSuccessMessage('Inscrição no treino realizada com sucesso!');
-      addToast('Inscrição no treino realizada com sucesso!', { type: 'success', category: 'calendar' });
+      const result = await bookTrainingService(selectedEvent.id, authState.token);
+      const okMessage = result?.message || 'Inscrição no treino realizada com sucesso!';
+      setPageSuccessMessage(okMessage);
+      addToast(okMessage, { type: 'success', category: 'calendar' });
       await fetchPageData();
       handleCloseEventModal();
     } catch (err) {
@@ -1179,7 +1220,11 @@ addToast('Falha ao subscrever a série.', { type: 'error', category: 'calendar' 
 
             <ModalActions>
               <ModalButton onClick={handleCloseEventModal} secondary>Fechar</ModalButton>
-              {isClient && selectedEvent.type === 'training' && (myBookedTrainingIds.has(selectedEvent.id) ? <ModalButton onClick={handleCancelTrainingBooking} disabled={actionLoading} danger> {actionLoading ? 'Aguarde...' : 'Cancelar Inscrição'} </ModalButton> : (selectedEvent.capacity - (selectedEvent.participantsCount ?? selectedEvent.participants?.length ?? 0)) > 0 && <ModalButton onClick={handleBookSelectedTraining} disabled={actionLoading} primary> {actionLoading ? 'Aguarde...' : 'Inscrever-me'} </ModalButton>)}
+              {isClient && selectedEvent.type === 'training' && (myBookedTrainingIds.has(selectedEvent.id) ? <ModalButton onClick={handleCancelTrainingBooking} disabled={actionLoading} danger> {actionLoading ? 'Aguarde...' : 'Cancelar Inscrição'} </ModalButton> : (
+                <ModalButton onClick={handleBookSelectedTraining} disabled={actionLoading || isSignupClosed(selectedEvent)} primary>
+                  {actionLoading ? 'Aguarde...' : isSignupClosed(selectedEvent) ? <><FaLock /> Inscrições encerradas</> : spotsLeft(selectedEvent) <= 0 ? <><FaHourglassHalf /> Fila de espera</> : <><FaUserPlus /> Inscrever-me</>}
+                </ModalButton>
+              ))}
               {isClient && selectedEvent.type === 'training' && selectedEvent.trainingSeriesId && !myBookedTrainingIds.has(selectedEvent.id) && (
             <ModalButton
                 onClick={() => handleOpenSubscribeToSeriesModal(selectedEvent)}
@@ -1584,8 +1629,8 @@ addToast('Inscrição na série realizada com sucesso!', { type: 'success', cate
                     }
                 }}
                 onConfirm={handleBookTrainingConfirm}
-                title="Inscrever no Treino"
-                message="Confirmas a inscrição neste treino?"
+                title={selectedEvent && spotsLeft(selectedEvent) <= 0 ? 'Fila de espera' : 'Inscrever no Treino'}
+                message={selectedEvent && spotsLeft(selectedEvent) <= 0 ? WAITLIST_CONFIRM_MESSAGE : BOOK_CONFIRM_MESSAGE}
                 confirmText="Confirmar"
                 cancelText="Cancelar"
                 danger={false}

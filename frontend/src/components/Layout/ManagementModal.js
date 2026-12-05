@@ -188,9 +188,16 @@ function ManagementModal({ isOpen, onClose }) {
     { path: '/admin/manage-global-plans', icon: FaClipboardList, label: 'Planos Modelo' }
   ];
 
-  const menuItems = isFullAdmin
-    ? allMenuItems
-    : allMenuItems.filter((item) => !ADMIN_ONLY_PATHS.includes(item.path));
+  const nameKey = String(authState.user?.firstName || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+  const isGoncalo = nameKey === 'goncalo';
+  const hiddenForRole = isFullAdmin
+    ? []
+    : ADMIN_ONLY_PATHS.filter((path) => !(isGoncalo && (path === '/admin/manage-trainings' || path === '/admin/training-series')));
+  const menuItems = allMenuItems.filter((item) => !hiddenForRole.includes(item.path));
 
   const handleItemClick = (path) => {
     onClose();
