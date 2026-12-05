@@ -37,9 +37,8 @@ const NavLogoLink = styled(Link)`
 `;
 
 const LogoImage = styled.img`
-  height: 35px;
+  height: 38px;
   width: auto;
-  margin-right: 0.5rem;
 `;
 
 const LogoText = styled.span`

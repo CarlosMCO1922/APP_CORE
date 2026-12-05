@@ -6,18 +6,6 @@ import { registerUserAPI } from '../services/authService';
 import ThemeToggler from '../components/Theme/ThemeToggler';
 import HomeLink from '../components/HomeLink';
 
-// --- Definição das Cores  ---
-const coreGold = '#D4AF37';
-const coreBlack = '#1A1A1A';
-const lightTextColor = '#E0E0E0';
-const inputBackground = '#2C2C2C';
-const inputBorderColor = '#4A4A4A';
-const errorColor = '#FF6B6B';
-const errorBackground = 'rgba(94, 46, 46, 0.8)';
-const successColor = '#66BB6A';
-const successBackground = 'rgba(102, 187, 106, 0.2)';
-
-
 const PageContainer = styled.div`
   min-height: 100vh;
   background-color: ${({ theme }) => theme.colors.background};
@@ -42,11 +30,12 @@ const TogglerContainer = styled.div`
 
 const FormBox = styled.div`
   background-color: ${({ theme }) => theme.colors.cardBackground};
-  padding: 35px 45px;
-  border-radius: 12px;
+  border: 1px solid ${({ theme }) => theme.colors.cardBorder};
+  padding: 28px 32px 22px;
+  border-radius: 18px;
   box-shadow: ${({ theme }) => theme.boxShadow};
   width: 100%;
-  max-width: 500px; // Pode ser um pouco maior para o registo se houver mais campos
+  max-width: 500px;
 
   @media (max-width: 480px) {
     padding: 25px 20px; // Padding reduzido para ecrãs pequenos
@@ -152,7 +141,7 @@ const SubmitButton = styled.button`
   border-radius: 8px;
   font-size: 1rem;
   font-weight: 600;
-  color: ${({ theme }) => theme.colors.background};
+  color: ${({ theme }) => theme.colors.textDark};
   background-color: ${({ theme }) => theme.colors.primary};
   transition: background-color 0.15s ease-in-out, transform 0.1s ease-in-out;
   margin-top: 0.5rem;
@@ -189,7 +178,7 @@ const StyledLink = styled(Link)`
   &:hover {
     background-color: ${({theme}) => theme.colors.primary};
     border-color: ${({ theme }) => theme.colors.primary};
-    color: ${({ theme }) => theme.colors.background};
+    color: ${({ theme }) => theme.colors.textDark};
     text-decoration: none;
   }
 `;

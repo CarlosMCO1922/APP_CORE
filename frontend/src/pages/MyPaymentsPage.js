@@ -12,6 +12,7 @@ import StripeCheckoutForm from '../components/Forms/StripeCheckoutForm';
 import { useToast } from '../components/Toast/ToastProvider';
 import BackArrow from '../components/BackArrow';
 import ConfirmationModal from '../components/Common/ConfirmationModal';
+import EmptyState from '../components/Common/EmptyState';
 import { FaSync } from 'react-icons/fa';
 
 // --- Styled Components ---
@@ -177,17 +178,18 @@ const StatusBadge = styled.span`
   padding: 5px 10px;
   border-radius: 15px;
   font-size: 0.8rem;
-  font-weight: bold;
+  font-weight: 700;
   text-transform: capitalize;
-  color: white;
   min-width: 80px;
   display: inline-block;
   text-align: center;
+  color: ${({ theme }) => theme.colors.textMain};
+  background: ${({ theme }) => theme.colors.hoverRowBg};
 
-  &.pendente { background-color: #FFA000; }
-  &.pago, &.confirmada { background-color: ${props => props.theme.colors.success || '#66BB6A'}; }
-  &.cancelado, &.rejeitado { background-color: ${props => props.theme.colors.error || '#FF6B6B'}; }
-  &.processando { background-color: #2196F3; }
+  &.pendente { color: ${({ theme }) => theme.colors.warning}; background: ${({ theme }) => theme.colors.warning}22; }
+  &.pago, &.confirmada { color: ${({ theme }) => theme.colors.success}; background: ${({ theme }) => theme.colors.successBg}; }
+  &.cancelado, &.rejeitado { color: ${({ theme }) => theme.colors.error}; background: ${({ theme }) => theme.colors.errorBg}; }
+  &.processando { color: ${({ theme }) => theme.colors.info}; background: ${({ theme }) => theme.colors.info}22; }
 `;
 
 const LoadingText = styled.p`
@@ -422,7 +424,7 @@ addToast('Falha ao carregar pagamentos.', { type: 'error', category: 'payment' }
   }, [loading, payments, location.search, location.pathname, navigate, authState.token]);
 
   const handleInitiateStripePayment = async (payment) => {
-    const pagableOnlineCategories = ['sinal_consulta', 'consulta_fisioterapia'];
+    const pagableOnlineCategories = ['sinal_consulta', 'consulta_fisioterapia', 'mensalidade_treino'];
     if (payment.status !== 'pendente' || !pagableOnlineCategories.includes(payment.category)) {
         setPageError("Este tipo de pagamento não está configurado para pagamento online ou já não está pendente.");
         return;
@@ -539,7 +541,9 @@ if (loading && !showStripeModal) {
         </RefreshButton>
       </Header>
 
-      {pageError && !showStripeModal && <ErrorText>{pageError}</ErrorText>}
+      {pageError && !showStripeModal && (
+        <EmptyState title={pageError} actionLabel="Tentar outra vez" onAction={() => fetchMyPayments(false)} />
+      )}
       {pageSuccessMessage && !showStripeModal && <MessageText>{pageSuccessMessage}</MessageText>}
       {pageInfoMessage && !showStripeModal && <InfoText>{pageInfoMessage}</InfoText>}
 
@@ -566,12 +570,12 @@ if (loading && !showStripeModal) {
                   <Amount>{Number(payment.amount).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' })}</Amount>
                   <CardActions>
                     {payment.status === 'pendente' &&
-                      (payment.category === 'sinal_consulta' || payment.category === 'consulta_fisioterapia') && (
+                      (payment.category === 'sinal_consulta' || payment.category === 'consulta_fisioterapia' || payment.category === 'mensalidade_treino') && (
                         <ActionButton
                           onClick={() => handleInitiateStripePayment(payment)}
                           disabled={actionLoading === payment.id}
                         >
-                          {actionLoading === payment.id ? 'Aguarde...' : 'Pagar Online'}
+                          {actionLoading === payment.id ? 'Aguarde...' : 'Pagar online'}
                         </ActionButton>
                       )}
                     {payment.status === 'pendente' && payment.category === 'mensalidade_treino' && (
@@ -594,7 +598,13 @@ if (loading && !showStripeModal) {
         )}
         </>
       ) : (
-        !loading && !pageError && <NoItemsText>Ainda não tens pagamentos registados.</NoItemsText>
+        !loading && !pageError && (
+          <EmptyState
+            title="Ainda não tens pagamentos."
+            actionLabel="Marcar consulta"
+            to="/calendario"
+          />
+        )
       )}
 
       {showStripeModal && stripeClientSecret && currentPaymentDetails && (

@@ -5,14 +5,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import ThemeToggler from '../components/Theme/ThemeToggler';
 import HomeLink from '../components/HomeLink';
 
-const coreGold = '#D4AF37'
-const coreBlack = '#1A1A1A';
-const lightTextColor = '#E0E0E0';
-const inputBackground = '#2C2C2C';
-const inputBorderColor = '#4A4A4A';
-const errorColor = '#FF6B6B';
-const errorBackground = 'rgba(94, 46, 46, 0.8)';
-
 const PageContainer = styled.div`
   min-height: 100vh;
   background-color: ${({ theme }) => theme.colors.background};
@@ -32,14 +24,16 @@ const TogglerContainer = styled.div`
 `;
 
 const LoginBox = styled.div`
-  padding: 35px 45px;
-  border-radius: 12px;
+  background-color: ${({ theme }) => theme.colors.cardBackground};
+  border: 1px solid ${({ theme }) => theme.colors.cardBorder};
+  box-shadow: ${({ theme }) => theme.boxShadow};
+  padding: 28px 32px 22px;
+  border-radius: 18px;
   width: 100%;
-  max-width: 450px;
-  transition: background-color 0.3s ease;
+  max-width: 420px;
 
   @media (max-width: 480px) {
-    padding: 25px 20px; 
+    padding: 22px 18px 16px;
   }
 `;
 
@@ -50,11 +44,11 @@ const LogoContainer = styled.div`
 `;
 
 const LogoImage = styled.img`
-  height: 200px;
+  height: 108px;
   width: auto;
 
   @media (max-width: 480px) {
-    height: 150px; // Altura reduzida para mobile
+    height: 92px;
   }
 `;
 
@@ -108,8 +102,8 @@ const Input = styled.input`
 
 const ErrorMessage = styled.p`
   font-size: 0.9rem;
-  color: white;
-  background-color: ${({ theme }) => theme.colors.error};
+  color: ${({ theme }) => theme.colors.error};
+  background-color: ${({ theme }) => theme.colors.errorBg};
   padding: 0.85rem 1rem;
   border-radius: 8px;
   text-align: center;
@@ -125,7 +119,7 @@ const SubmitButton = styled.button`
   border-radius: 8px;
   font-size: 1rem; 
   font-weight: 600; 
-  color: ${({ theme }) => theme.colors.background};
+  color: ${({ theme }) => theme.colors.textDark};
   background-color: ${({ theme }) => theme.colors.primary};
   cursor: pointer;
   transition: background-color 0.2s ease-in-out;
@@ -157,7 +151,7 @@ const StyledLink = styled(Link)`
   &:hover {
     background-color: ${({theme}) => theme.colors.primary};
     border-color: ${({ theme }) => theme.colors.primary};
-    color: ${({ theme }) => theme.colors.background};
+    color: ${({ theme }) => theme.colors.textDark};
     text-decoration: none;
   }
 `;

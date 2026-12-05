@@ -87,11 +87,18 @@ const QuickCard = styled(Link)`
   color: ${({ theme }) => theme.colors.textMain};
   background: ${({ theme }) => theme.colors.cardBackground};
   border: 1px solid ${({ theme }) => theme.colors.cardBorder};
+  box-shadow: ${({ theme }) => theme.boxShadow};
   transition: transform 0.18s ease, border-color 0.18s ease;
 
   svg {
     flex-shrink: 0;
-    font-size: 1.25rem;
+    width: 40px;
+    height: 40px;
+    padding: 10px;
+    box-sizing: border-box;
+    border-radius: 12px;
+    background: ${({ theme }) => theme.colors.primary}2E;
+    font-size: 1.15rem;
     color: ${({ theme }) => theme.colors.primary};
   }
 

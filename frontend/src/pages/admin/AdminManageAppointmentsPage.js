@@ -14,6 +14,7 @@ import { adminGetAllUsers } from '../../services/userService';
 import { FaCalendarCheck, FaPlus, FaEdit, FaTrashAlt, FaTimes, FaFilter, FaListUl } from 'react-icons/fa';
 import BackArrow from '../../components/BackArrow';
 import ConfirmationModal from '../../components/Common/ConfirmationModal';
+import EmptyState from '../../components/Common/EmptyState';
 import ClientTypeaheadSelect from '../../components/Common/ClientTypeaheadSelect';
 
 // --- Styled Components ---
@@ -268,11 +269,13 @@ const CardFooter = styled.div`
   justify-content: flex-end;
   flex-wrap: wrap;
 
-  @media (max-width: 480px) {
-    justify-content: space-between;
+  @media (max-width: 1100px) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     & > button {
-      flex: 1 1 calc(50% - 5px);
+      flex: none;
       justify-content: center;
+      min-height: 44px;
     }
   }
 `;
@@ -299,7 +302,7 @@ const ActionButton = styled.button`
     if (props.secondary) return props.theme.colors.buttonSecondaryBg;
     return props.theme.colors.primary;
   }};
-  color: ${props => (props.danger || props.secondary) ? 'white' : props.theme.colors.textDark};
+  color: ${props => (props.danger ? props.theme.colors.textOnError : props.secondary ? props.theme.colors.textMain : props.theme.colors.textDark)};
 
   &:hover:not(:disabled) {
     opacity: 0.85;
@@ -719,7 +722,9 @@ const AdminManageAppointmentsPage = () => {
         </HeaderActions>
       </HeaderContainer>
 
-      {error && <ErrorText>{error}</ErrorText>}
+      {error && (
+        <EmptyState title={error} actionLabel="Tentar outra vez" onAction={fetchPageData} />
+      )}
       {successMessage && <MessageText>{successMessage}</MessageText>}
 
       {showFilters && (
@@ -833,9 +838,17 @@ const AdminManageAppointmentsPage = () => {
           })}
         </AppointmentsGrid>
       ) : (
-        <ErrorText style={{ backgroundColor: 'transparent', borderColor: 'transparent' }}>
-          Nenhuma consulta encontrada.
-        </ErrorText>
+        <EmptyState
+          title={filters.date || filters.staffId || filters.userId || filters.status
+            ? 'Nenhuma consulta com estes filtros.'
+            : 'Ainda não há consultas.'}
+          actionLabel={filters.date || filters.staffId || filters.userId || filters.status
+            ? 'Limpar filtros'
+            : 'Nova consulta'}
+          onAction={filters.date || filters.staffId || filters.userId || filters.status
+            ? () => setFilters({ date: '', staffId: '', userId: '', status: '' })
+            : handleOpenCreateModal}
+        />
       )}
 
       {showModal && (

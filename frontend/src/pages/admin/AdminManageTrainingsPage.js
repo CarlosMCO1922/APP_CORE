@@ -26,6 +26,7 @@ import {
 import moment from 'moment';
 import BackArrow from '../../components/BackArrow';
 import ConfirmationModal from '../../components/Common/ConfirmationModal';
+import EmptyState from '../../components/Common/EmptyState';
 import ClientTypeaheadSelect from '../../components/Common/ClientTypeaheadSelect';
 
 // --- Styled Components ---
@@ -383,7 +384,12 @@ const ActionButton = styled.button`
     if (props.signups) return props.theme.colors.info || '#17a2b8';
     return props.theme.colors.primary;
   }};
-  color: ${props => (props.danger || props.plans || props.signups) ? 'white' : (props.secondary ? props.theme.colors.textMain : props.theme.colors.textDark)};
+  color: ${props => {
+    if (props.danger || props.signups) return props.theme.colors.textOnError;
+    if (props.plans) return '#fff';
+    if (props.secondary) return props.theme.colors.textMain;
+    return props.theme.colors.textDark;
+  }};
 
   &:hover:not(:disabled) {
     opacity: 0.85;
@@ -1458,9 +1464,23 @@ const AdminManageTrainingsPage = () => {
         </TrainingsGrid>
       ) : (
         !loading && (
-          <ErrorText style={{ backgroundColor: 'transparent', borderColor: 'transparent' }}>
-            Nenhum treino encontrado com os filtros atuais.
-          </ErrorText>
+          <EmptyState
+            title={
+              activeFilters.nameSearch || activeFilters.instructorId
+                ? 'Nenhum treino com estes filtros.'
+                : 'Não há treinos neste dia.'
+            }
+            actionLabel={
+              activeFilters.nameSearch || activeFilters.instructorId
+                ? 'Limpar filtros'
+                : 'Criar treino'
+            }
+            onAction={
+              activeFilters.nameSearch || activeFilters.instructorId
+                ? handleClearFilters
+                : handleOpenCreateModal
+            }
+          />
         )
       )}
 
@@ -1610,7 +1630,7 @@ const AdminManageTrainingsPage = () => {
                     ))}
                 </ParticipantList>
             ) : (
-                <p style={{textAlign: 'center', marginTop: '10px', color: '#aaa'}}>Nenhum cliente inscrito neste treino.</p>
+                <p style={{ textAlign: 'center', marginTop: '10px', color: theme.colors.textMuted }}>Nenhum cliente inscrito neste treino.</p>
             )}
 
             <WaitlistSectionTitle>
@@ -1635,7 +1655,7 @@ const AdminManageTrainingsPage = () => {
                 ))}
               </ParticipantList>
             ) : (
-              !waitlistLoading && <p style={{textAlign: 'center', marginTop: '10px', color: '#aaa'}}>Nenhum cliente na lista de espera.</p>
+              !waitlistLoading && <p style={{ textAlign: 'center', marginTop: '10px', color: theme.colors.textMuted }}>Nenhum cliente na lista de espera. A fila abre quando o treino estiver cheio.</p>
             )}
 
              <ModalActions>

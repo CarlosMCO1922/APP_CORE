@@ -6,15 +6,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import ThemeToggler from '../components/Theme/ThemeToggler';
 import HomeLink from '../components/HomeLink';
 
-// --- Definição das Cores ---
-const coreGold = '#D4AF37';
-const coreBlack = '#1A1A1A';
-const lightTextColor = '#E0E0E0';
-const inputBackground = '#2C2C2C';
-const inputBorderColor = '#4A4A4A';
-const errorColor = '#FF6B6B';
-const errorBackground = 'rgba(94, 46, 46, 0.8)';
-
 // --- Styled Components ---
 const PageContainer = styled.div`
   min-height: 100vh;
@@ -38,14 +29,16 @@ const TogglerContainer = styled.div`
 `;
 
 const LoginBox = styled.div`
-  padding: 35px 45px;
-  border-radius: 12px;
+  background-color: ${({ theme }) => theme.colors.cardBackground};
+  border: 1px solid ${({ theme }) => theme.colors.cardBorder};
+  box-shadow: ${({ theme }) => theme.boxShadow};
+  padding: 28px 32px 22px;
+  border-radius: 18px;
   width: 100%;
-  max-width: 450px;
-  transition: background-color 0.3s ease;
+  max-width: 420px;
 
   @media (max-width: 480px) {
-    padding: 25px 20px; 
+    padding: 22px 18px 16px;
   }
 `;
 
@@ -60,11 +53,11 @@ const LogoContainer = styled.div`
 `;
 
 const LogoImage = styled.img`
-  height: 200px; 
+  height: 108px;
   width: auto;
 
   @media (max-width: 480px) {
-    height: 150px; 
+    height: 92px;
   }
 `;
 
@@ -104,8 +97,8 @@ const Input = styled.input`
   display: block;
   width: 100%;
   padding: 0.9rem 1.1rem; 
-  background-color: ${({ theme }) => theme.colors.buttonSecondaryBg}; 
-  border: 1px solid ${({ theme }) => theme.colors.cardBorder}; 
+  background-color: ${({ theme }) => theme.colors.inputBg};
+  border: 1px solid ${({ theme }) => theme.colors.inputBorder}; 
   border-radius: 8px;
   color: ${({ theme }) => theme.colors.textMain}; 
   font-size: 1rem; 
@@ -121,8 +114,8 @@ const Input = styled.input`
 
 const ErrorMessage = styled.p`
   font-size: 0.9rem;
-  color: white; // Pode manter-se se o fundo for sempre escuro
-  background-color: ${({ theme }) => theme.colors.errorBg}; // <--- MUDOU
+  color: ${({ theme }) => theme.colors.error};
+  background-color: ${({ theme }) => theme.colors.errorBg};
   padding: 0.85rem 1rem;
   border-radius: 8px;
   text-align: center;
@@ -218,7 +211,7 @@ const StyledLink = styled(Link)`
   &:hover {
     background-color: ${({theme}) => theme.colors.primary};
     border-color: ${({ theme }) => theme.colors.primary};
-    color: ${({ theme }) => theme.colors.background};
+    color: ${({ theme }) => theme.colors.textDark};
     text-decoration: none;
   }
 `;

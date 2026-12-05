@@ -5,8 +5,9 @@ import BackArrow from '../../components/BackArrow';
 import styled from 'styled-components';
 import { useAuth } from '../../context/AuthContext';
 import { getAllAppointments, staffRespondToRequest, proposeAppointmentReschedule } from '../../services/appointmentService';
-import { FaUserCircle, FaClock, FaCalendarDay, FaStickyNote, FaCheckCircle, FaTimesCircle, FaExclamationTriangle, FaCalendarAlt, FaFilter, FaTimes } from 'react-icons/fa';
+import { FaUserCircle, FaClock, FaCalendarDay, FaStickyNote, FaCheckCircle, FaTimesCircle, FaCalendarAlt, FaFilter, FaTimes } from 'react-icons/fa';
 import ConfirmationModal from '../../components/Common/ConfirmationModal';
+import EmptyState from '../../components/Common/EmptyState';
 
 // --- Styled Components ---
 const PageContainer = styled.div`
@@ -164,31 +165,6 @@ const MessageText = styled(MessageBase)`
   border-color: ${props => props.theme.colors.success};
 `;
 
-const NoItemsContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 20px;
-  background-color: ${props => props.theme.colors.cardBackground};
-  border-radius: ${props => props.theme.borderRadius};
-  box-shadow: ${props => props.theme.boxShadow};
-  text-align: center;
-  color: ${props => props.theme.colors.textMuted};
-  margin-top: 30px;
-
-  svg {
-    font-size: 3rem;
-    color: ${props => props.theme.colors.primary};
-    margin-bottom: 15px;
-  }
-
-  p {
-    font-size: 1.1rem;
-    margin: 0;
-  }
-`;
-
 const RequestGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -289,7 +265,7 @@ const RespondButton = styled.button`
   transition: background-color 0.2s ease, transform 0.15s ease;
   
   background-color: ${props => props.accept ? props.theme.colors.success : props.theme.colors.error};
-  color: white;
+  color: ${({ theme }) => theme.colors.textOnError};
 
   &:hover:not(:disabled) {
     transform: translateY(-2px);
@@ -306,31 +282,83 @@ const RespondButton = styled.button`
 `;
 
 // Modal components
-const ModalOverlay = styled.div` position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.85); display: flex; justify-content: center; align-items: center; z-index: 1050; padding:20px;`;
-const ModalContent = styled.div` background-color: #2C2C2C; padding: 30px 40px; border-radius: 10px; width: 100%; max-width: 450px; box-shadow: 0 5px 20px rgba(0,0,0,0.4); position: relative; max-height: 90vh; overflow-y: auto; `;
-const ModalTitle = styled.h2` color: #D4AF37; margin-top: 0; margin-bottom: 25px; font-size: 1.6rem; text-align: center; `;
-const ModalLabel = styled.label` font-size: 0.9rem; color: #b0b0b0; margin-bottom: 5px; display: block; `;
-const ModalInput = styled.input` padding: 10px 12px; background-color: #383838; border: 1px solid #555; border-radius: 6px; color: #E0E0E0; font-size: 0.95rem; width: 100%; margin-bottom:15px; &:focus { outline: none; border-color: #D4AF37; } `;
+const ModalOverlay = styled.div`
+  position: fixed;
+  inset: 0;
+  background-color: ${({ theme }) => theme.colors.overlayBg};
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1050;
+  padding: 20px;
+`;
+const ModalContent = styled.div`
+  background-color: ${({ theme }) => theme.colors.cardBackground};
+  border: 1px solid ${({ theme }) => theme.colors.cardBorder};
+  padding: 28px 24px;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 450px;
+  box-shadow: ${({ theme }) => theme.boxShadow};
+  position: relative;
+  max-height: 90vh;
+  overflow-y: auto;
+`;
+const ModalTitle = styled.h2`
+  color: ${({ theme }) => theme.colors.primary};
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 1.35rem;
+  text-align: center;
+`;
+const ModalLabel = styled.label`
+  font-size: 0.9rem;
+  color: ${({ theme }) => theme.colors.textMuted};
+  margin-bottom: 5px;
+  display: block;
+`;
+const ModalInput = styled.input`
+  padding: 10px 12px;
+  background-color: ${({ theme }) => theme.colors.inputBg};
+  border: 1px solid ${({ theme }) => theme.colors.inputBorder};
+  border-radius: 8px;
+  color: ${({ theme }) => theme.colors.inputText};
+  font-size: 0.95rem;
+  width: 100%;
+  margin-bottom: 15px;
+  &:focus { outline: none; border-color: ${({ theme }) => theme.colors.primary}; }
+`;
 const ModalActions = styled.div` display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px; `;
 const ModalButton = styled.button`
-  padding: 10px 18px; border-radius: 6px; border: none; cursor: pointer;
-  font-weight: 500; transition: background-color 0.2s ease;
+  padding: 10px 18px;
+  min-height: 44px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
   background-color: ${props => props.primary ? props.theme.colors.primary : props.theme.colors.buttonSecondaryBg};
   color: ${props => props.primary ? props.theme.colors.textDark : props.theme.colors.textMain};
-  &:hover:not(:disabled) { 
-    background-color: ${props => props.primary ? '#e6c358' : props.theme.colors.buttonSecondaryHoverBg}; 
+  &:hover:not(:disabled) {
+    background-color: ${props => props.primary ? props.theme.colors.primaryHover : props.theme.colors.buttonSecondaryHoverBg};
   }
-  &:disabled { 
-    background-color: #404040; 
-    color: #777; cursor: not-allowed; 
+  &:disabled {
+    background-color: ${({ theme }) => theme.colors.disabledBg};
+    color: ${({ theme }) => theme.colors.disabledText};
+    cursor: not-allowed;
   }
 `;
-const CloseButton = styled.button` 
-  position: absolute; top: 15px; right: 20px; 
-  background: transparent; border: none; 
-  color: #aaa; font-size: 1.8rem; cursor: pointer;
-  line-height: 1; padding: 0;
-  &:hover { color: #fff; } 
+const CloseButton = styled.button`
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  background: transparent;
+  border: none;
+  color: ${({ theme }) => theme.colors.textMuted};
+  font-size: 1.8rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+  &:hover { color: ${({ theme }) => theme.colors.textMain}; }
 `;
 const ModalErrorText = styled(ErrorText)`margin: 0 0 15px 0; text-align:left; font-size: 0.85rem;`
 
@@ -616,10 +644,11 @@ const StaffManageRequestsPage = () => {
         </RequestGrid>
       ) : (
         !loading && !pageError && (
-          <NoItemsContainer>
-            <FaExclamationTriangle />
-            <p>Não há pedidos de consulta pendentes de momento.</p>
-          </NoItemsContainer>
+          <EmptyState
+            title="Não há pedidos de consulta pendentes."
+            actionLabel="Ver calendário"
+            to="/admin/calendario-geral"
+          />
         )
       )}
 

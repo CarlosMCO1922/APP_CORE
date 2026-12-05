@@ -25,39 +25,30 @@ const CoreCard = styled.div`
   max-width: 520px;
   margin: 0 auto 24px;
   background-color: ${({ theme }) => theme.colors.cardBackground};
-  border-radius: 12px;
+  border-radius: 18px;
   padding: 24px 20px;
   border: 1px solid ${({ theme }) => theme.colors.cardBorder};
-  box-shadow: ${({ theme }) => theme.boxShadow || '0 2px 8px rgba(0,0,0,0.2)'};
+  box-shadow: ${({ theme }) => theme.boxShadow};
 `;
 
 const CardHeader = styled.div`
   display: flex;
-  align-items: flex-start;
-  gap: 16px;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
   margin-bottom: 16px;
 `;
 
-const LogoCircle = styled.div`
-  width: 56px;
-  height: 56px;
-  min-width: 56px;
-  border-radius: 50%;
-  background-color: ${({ theme }) => theme.colors.background};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-`;
-
 const LogoImage = styled.img`
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
+  height: 52px;
+  width: auto;
+  display: block;
+  margin: 0 auto;
 `;
 
 const CardTitleBlock = styled.div`
-  flex: 1;
+  width: 100%;
 `;
 
 const CardTitle = styled.h1`
@@ -76,6 +67,7 @@ const CardMeta = styled.p`
   margin: 0;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   flex-wrap: wrap;
 `;
@@ -116,9 +108,10 @@ const OptionsSection = styled.section`
   max-width: 520px;
   margin: 0 auto;
   background-color: ${({ theme }) => theme.colors.cardBackground};
-  border-radius: 12px;
+  border-radius: 18px;
   padding: 20px;
   border: 1px solid ${({ theme }) => theme.colors.cardBorder};
+  box-shadow: ${({ theme }) => theme.boxShadow};
 `;
 
 const OptionsTitle = styled.h2`
@@ -144,7 +137,7 @@ const OptionLink = styled(Link)`
   align-items: center;
   gap: 12px;
   padding: 14px 16px;
-  background-color: ${({ theme }) => theme.colors.buttonSecondaryBg};
+  background-color: ${({ theme }) => theme.colors.cardBackground};
   color: ${({ theme }) => theme.colors.textMain};
   text-decoration: none;
   font-size: 1rem;
@@ -157,7 +150,7 @@ const OptionLink = styled(Link)`
     border-bottom: none;
   }
   &:hover {
-    background-color: ${({ theme }) => theme.colors.buttonSecondaryHoverBg};
+    background-color: ${({ theme }) => theme.colors.hoverRowBg};
     color: ${({ theme }) => theme.colors.textMain};
     text-decoration: none;
   }
@@ -170,7 +163,7 @@ const OptionIcon = styled.span`
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background-color: ${({ theme }) => theme.colors.background};
+  background-color: ${({ theme }) => theme.colors.primary}2E;
   color: ${({ theme }) => theme.colors.primary};
   font-size: 1rem;
 `;
@@ -203,9 +196,7 @@ function EntryPage() {
 
       <CoreCard>
         <CardHeader>
-          <LogoCircle>
-            <LogoImage src={theme.logoUrl} alt="CORE" />
-          </LogoCircle>
+          <LogoImage src={theme.logoUrl1} alt="CORE" />
           <CardTitleBlock>
             <CardTitle>{CORE_NAME}</CardTitle>
             <CardMeta>

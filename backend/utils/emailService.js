@@ -220,7 +220,7 @@ async function sendGuestAppointmentAccepted({ to, guestName, professionalName, d
           <p style="margin:0 0 12px 0;font-weight:600;color:#155724;">Pagamento do sinal (25%)</p>
           <p style="margin:0 0 8px 0;font-size:0.95rem;">Valor total da consulta: <strong>${totalFormatted}</strong></p>
           <p style="margin:0 0 16px 0;font-size:0.95rem;">Sinal a pagar agora (25%): <strong>${signalFormatted}</strong></p>
-          <p style="margin:0 0 12px 0;font-size:0.9rem;color:#555;">Para confirmar a sua marcação, efetue o pagamento do sinal através do botão abaixo. Após o pagamento, a consulta ficará confirmada.</p>
+          <p style="margin:0 0 12px 0;font-size:0.9rem;color:#555;">Para confirmar a sua marcação, pague o sinal pelo botão abaixo. Pode pagar com cartão ou MB WAY. No MB WAY, confirme o pedido na app do telemóvel. Depois do pagamento, a consulta fica confirmada.</p>
           <a href="${paymentUrl}" style="${_emailStyles.button}">Pagar sinal (${signalFormatted})</a>
         </div>` : '';
 
@@ -364,7 +364,7 @@ async function sendAppointmentCreatedByAdmin({ to, clientName, professionalName,
           <p style="margin:0 0 12px 0;font-weight:600;color:#155724;">Pagamento do sinal (25%)</p>
           <p style="margin:0 0 8px 0;font-size:0.95rem;">Valor total da consulta: <strong>${totalFormatted}</strong></p>
           <p style="margin:0 0 16px 0;font-size:0.95rem;">Sinal a pagar agora (25%): <strong>${signalFormatted}</strong></p>
-          <p style="margin:0 0 12px 0;font-size:0.9rem;color:#555;">Para confirmar a sua marcação, efetue o pagamento do sinal através do botão abaixo. Após o pagamento, a consulta ficará confirmada.</p>
+          <p style="margin:0 0 12px 0;font-size:0.9rem;color:#555;">Para confirmar a sua marcação, pague o sinal pelo botão abaixo. Pode pagar com cartão ou MB WAY. No MB WAY, confirme o pedido na app do telemóvel. Depois do pagamento, a consulta fica confirmada.</p>
           <a href="${paymentUrl}" style="${_emailStyles.button}">Pagar sinal (${signalFormatted})</a>
         </div>` : '';
   const html = `

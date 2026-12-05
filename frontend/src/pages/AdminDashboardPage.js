@@ -30,6 +30,8 @@ const PageContainer = styled.div`
 
 const Title = styled.h1`
   font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   color: ${({ theme }) => theme.colors.primary};
   margin-bottom: 10px;
   text-align: center;
@@ -82,7 +84,7 @@ const ShortcutIcon = styled.span`
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: ${({ theme }) => theme.colors.primary}22;
+  background: ${({ theme }) => theme.colors.primary}2E;
   color: ${({ theme }) => theme.colors.primary};
   font-size: 1.15rem;
 `;
@@ -142,6 +144,11 @@ const StatsOverviewContainer = styled.div`
     gap: 10px;
     padding-bottom: 4px;
     margin-bottom: 16px;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
 
     & > * {
       flex: 0 0 78%;

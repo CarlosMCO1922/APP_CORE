@@ -245,15 +245,19 @@ const ActionButton = styled.button`
     if (props.secondary) return props.theme.colors.buttonSecondaryBg;
     return props.theme.colors.primary;
   }};
-  color: ${props => (props.danger || props.secondary) ? 'white' : props.theme.colors.textDark};
+  color: ${props => {
+    if (props.danger) return props.theme.colors.textOnError;
+    if (props.secondary) return props.theme.colors.textMain;
+    return props.theme.colors.textDark;
+  }};
 
   &:hover:not(:disabled) {
     opacity: 0.85;
     transform: translateY(-1px);
   }
   &:disabled {
-    background-color: #404040;
-    color: #777;
+    background-color: ${({ theme }) => theme.colors.disabledBg};
+    color: ${({ theme }) => theme.colors.disabledText};
     cursor: not-allowed;
   }
 `;
@@ -391,7 +395,7 @@ const OptionsModalButton = styled.button`
   margin-bottom: 10px;
 
   &:hover {
-    background-color: #e6c358;
+    background-color: ${({ theme }) => theme.colors.primaryHover};
     transform: translateY(-2px);
   }
   &:last-child {
@@ -423,7 +427,7 @@ const SubscriptionButton = styled(EventModalButton)` // Reutilizar EventModalBut
   margin-top: 10px;
   &.subscribe { // Classe para dar estilo específico ao botão de subscrever
     background-color: ${({ theme }) => theme.colors.success};
-    color: white;
+    color: ${({ theme }) => theme.colors.textOnError};
      &:hover:not(:disabled) {
         background-color: ${({ theme }) => theme.colors.successDark || '#5cb85c' } ;
      }
